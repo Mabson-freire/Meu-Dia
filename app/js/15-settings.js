@@ -37,13 +37,13 @@ $('#bTestSys').onclick=testSys;
 $('#bMicDiag').onclick=()=>{$('#dSet').close();openMicDiag('')};
 document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{S.settings.vol=+$('#sVol').value||S.settings.vol;play(b.dataset.snd,true)});
 $('#bExp').onclick=()=>{
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.assign({},S,{app:APP_VERSION,exportedAt:new Date().toISOString()}),null,1)],{type:'application/json'}));
   a.download='meu-dia-backup-'+todayKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('#bImp').onclick=()=>$('#fImp').click();
 $('#fImp').onchange=e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.days||!d.routines)throw 0;if(!confirm('Importar vai substituir os dados atuais. Continuar?'))return;S=normS(d);save();render();$('#dSet').close();toast('Dados importados')}catch(x){toast('Arquivo inválido')}};
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.days||!d.routines)throw 0;if((d.schema||1)>DATA_SCHEMA){toast('Este backup é de uma versão mais nova do Meu Dia. Atualize o app para importar.');return}delete d.app;delete d.exportedAt;if(!confirm('Importar vai substituir os dados atuais. Continuar?'))return;S=normS(d);save();render();$('#dSet').close();toast('Dados importados')}catch(x){toast('Arquivo inválido')}};
   r.readAsText(f);e.target.value='';
 };
 $('#bClr').onclick=()=>{if(confirm('Apagar TODAS as tarefas e rotinas? Isso não pode ser desfeito.')){S=normS({routines:[],days:{},settings:{}});save();render();$('#dSet').close()}};

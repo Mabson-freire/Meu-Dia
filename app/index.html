@@ -52,7 +52,7 @@
   </div>
 
   <div id="view"></div>
-  <footer>Dados salvos neste navegador. Faça backup de vez em quando em ⚙️ → Exportar.</footer>
+  <footer>Dados salvos neste navegador. Faça backup de vez em quando em ⚙️ → Exportar.<br>Meu Dia <span id="appVer"></span></footer>
 </div>
 
 <dialog id="dCal"><div class="dlg">
@@ -141,7 +141,8 @@
     <button class="btn" id="bClr" style="color:var(--urgent)">Apagar tudo</button>
     <input type="file" id="fImp" accept=".json,application/json" hidden>
   </div>
-  <div style="text-align:right;margin-top:16px"><button class="btn primary" id="sSave">Salvar</button> <button class="btn" data-close>Fechar</button></div>
+  <p class="muted" style="font-size:12px;margin:16px 0 0">Meu Dia <span id="setVer"></span> · formato dos dados <span id="setSchema"></span></p>
+  <div style="text-align:right;margin-top:8px"><button class="btn primary" id="sSave">Salvar</button> <button class="btn" data-close>Fechar</button></div>
 </div></dialog>
 
 <dialog id="dMic"><div class="dlg">
@@ -168,6 +169,7 @@
 <div class="toast" id="toast"></div>
 <div id="nt" aria-live="assertive"></div>
 
+<script src="js/00-version.js"></script>
 <script src="js/01-core.js"></script>
 <script src="js/02-state.js"></script>
 <script src="js/03-routines-engine.js"></script>

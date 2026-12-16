@@ -1,9 +1,26 @@
 /* ---------- Estado ---------- */
 const DEFSET={work:480,remind:10,sound:true,vol:.7,sys:true,micId:'',nbarOff:false,theme:'dark',cats:null};
-function normS(x){x.settings=Object.assign({},DEFSET,x.settings||{});CATS=Object.assign({},DEFAULT_CATS,x.settings.cats||{});if(!x.settings.v2){x.settings.sys=true;x.settings.v2=1}return x}
+// Migrações dos dados salvos: MIGRATIONS[n] leva do formato n para o n+1.
+const MIGRATIONS={
+  1:x=>{x.routines.forEach(r=>{if(!r.freq){r.freq='weekly';r.every=1;r.start=''}})}   // 1→2: rotinas ganham repetição
+};
+function migrate(x){
+  let v=x.schema||1;
+  if(v>DATA_SCHEMA)return x;   // dados de uma versão mais nova: não mexe
+  while(v<DATA_SCHEMA){const m=MIGRATIONS[v];if(m)m(x);v++}
+  x.schema=DATA_SCHEMA;return x;
+}
+function normS(x){x.routines=x.routines||[];migrate(x);x.settings=Object.assign({},DEFSET,x.settings||{});CATS=Object.assign({},DEFAULT_CATS,x.settings.cats||{});if(!x.settings.v2){x.settings.sys=true;x.settings.v2=1}return x}
 let S=load();
 function load(){
-  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days)return normS(Object.assign({routines:[],settings:{}},s))}catch(e){}
+  try{
+    const raw=localStorage.getItem(KEY),s=JSON.parse(raw);
+    if(s&&s.days){
+      const v=s.schema||1;   // antes de migrar, guarda uma cópia dos dados originais
+      if(v<DATA_SCHEMA){try{localStorage.setItem(KEY+'.backup-schema'+v,raw)}catch(e){}}
+      return normS(Object.assign({routines:[],settings:{}},s));
+    }
+  }catch(e){}
   return normS({routines:[],days:{},settings:{}});
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar neste navegador')}}

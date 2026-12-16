@@ -1,4 +1,4 @@
-MEU DIA - versao local
+MEU DIA - versao local (abra o index.html pelo atalho)
 ======================
 
 Por que usar o atalho?
@@ -16,7 +16,7 @@ Como usar
   4. Clique em "Ativar agora" na faixa amarela e escolha "Permitir".
 
 Suas tarefas antigas
-  Os dados ficam separados por endereco. No Meu-Dia.html antigo: engrenagem > Exportar dados.
+  Os dados ficam separados por endereco. No arquivo antigo (Meu-Dia.html): engrenagem > Exportar dados.
   No app aberto pelo atalho: engrenagem > Importar dados.
 
 Dica: crie um atalho do arquivo Iniciar-Meu-Dia na area de trabalho.
@@ -42,4 +42,4 @@ ICONE E INSTALACAO COMO APLICATIVO
   botao direito > Propriedades > Alterar icone > Procurar, e escolha  icons\Meu-Dia.ico.
 - Pasta icons/: icon.svg (original), icon-512/192.png, icon-maskable-*.png (Android),
   apple-touch-icon.png (iPhone/iPad), favicon.ico e favicon-16/32/48.png (navegador), Meu-Dia.ico (atalhos).
-  Mantenha a pasta icons e o manifest.webmanifest ao lado do Meu-Dia.html.
+  Mantenha a pasta icons e o manifest.webmanifest ao lado do index.html.

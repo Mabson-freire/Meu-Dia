@@ -11,6 +11,7 @@ window.addEventListener('beforeunload',()=>{save()});
 $('#fRem').value=String(S.settings.remind);
 $('#fRem').addEventListener('change',()=>{S.settings.remind=+$('#fRem').value;save()});
 document.body.dataset.theme=S.settings.theme||'dark';
+$('#appVer').textContent='v'+APP_VERSION;$('#setVer').textContent='v'+APP_VERSION;$('#setSchema').textContent=DATA_SCHEMA;
 registerNotifWorker();
 updSnd();
 updNbar();
