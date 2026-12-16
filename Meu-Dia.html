@@ -343,7 +343,7 @@ footer{color:var(--muted);font-size:12px;margin-top:26px;text-align:center}
     <div><label>Jornada de trabalho (horas/dia)</label><input id="sWork" type="number" min="1" max="16" step="0.5"></div>
   </div>
   <h3>Aparência</h3>
-  <div class="setrow"><label for="sTheme">Tema</label><select id="sTheme"><option value="dark">🌙 Escuro</option><option value="light">☀️ Claro (tons quentes)</option></select></div>
+  <div class="setrow"><label for="sTheme">Tema</label><select id="sTheme"><option value="dark">🌙 Escuro</option><option value="light">☀️ Claro</option></select></div>
   <h3>Categorias</h3><div id="catManage"></div>
   <div class="setrow"><input id="newCatName" placeholder="Nova categoria" style="flex:1;min-width:150px"><input id="newCatColor" type="color" value="#8a93a6" title="Cor" style="width:48px;padding:3px"><button type="button" class="btn sm" id="bCatAdd">Adicionar categoria</button></div>
   <h3>Notificações e sons</h3>
@@ -487,7 +487,9 @@ function parseQuick(txt,ig){
       return explicit?hm(mm[1],mm[2]||mm[3],mm[4]):null;
     })
     ||tryRe(/(?:^|\s)(\d{1,2}):(\d{2})(?:\s+da\s+(manha|tarde|noite))?(?=\s|$|[.,;!?])/g,mm=>hm(mm[1],mm[2],mm[3]))
-    ||tryRe(/(?:^|\s)meio[\s-]?dia(?=\s|$|[.,;!?])/g,()=>'12:00');
+    ||tryRe(/(?:^|\s)meio[\s-]?dia(?=\s|$|[.,;!?])/g,()=>'12:00')
+    // período do dia: manhã 10:00, tarde 15:00, noite 18:00
+    ||tryRe(/(?:^|\s)(?:(?:de|da|na|no|pela|pelo|a|em)\s+)?(manha|tarde|noite)(?=\s|$|[.,;!?])/g,mm=>({manha:'10:00',tarde:'15:00',noite:'18:00'}[mm[1]]));
   }
 
   // data
@@ -795,7 +797,7 @@ function micErrText(e){
 let voiceTrack=null;
 function freeTrack(){if(voiceTrack){try{voiceTrack.stop()}catch(e){}voiceTrack=null}}
 async function toggleVoice(){
-  if(listening){try{rec.stop()}catch(e){}return}
+  if(listening){voiceWant=false;clearTimeout(voiceTimer);try{rec.stop()}catch(e){}return}
   if(!SR){openMicDiag('Este navegador não tem reconhecimento de voz embutido (é o caso do Firefox). Use o Chrome, o Edge ou o Safari, ou o ditado do sistema descrito abaixo.');return}
   // testa o microfone antes: o erro fica específico e o navegador já pede a permissão
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
@@ -809,24 +811,44 @@ async function toggleVoice(){
   }
   startRec();
 }
+// Tempos do microfone: espera generosa para o usuário pensar/respirar no meio da frase
+const VOICE_WAIT_FIRST=10000, VOICE_SILENCE=6000, VOICE_MAX=90000;
+let voiceTimer=null,voiceWant=false,voiceAcc='',voiceStart=0,voiceSpoke=false;
+function voiceArm(){clearTimeout(voiceTimer);voiceTimer=setTimeout(()=>{voiceWant=false;try{rec.stop()}catch(e){}},voiceSpoke?VOICE_SILENCE:VOICE_WAIT_FIRST)}
 function startRec(){
   const q=$('#q'),base=q.value.trim();
-  rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  rec.onstart=()=>{listening=true;$('#mic').classList.add('on');$('.qwrap').classList.add('listen');q.placeholder='Ouvindo… fale a tarefa';play('on')};
-  rec.onresult=ev=>{
-    let txt='';for(const r of ev.results)txt+=r[0].transcript;
-    const v=voiceNorm(txt);q.value=base&&v?base+' '+v:(base||v);renderPreview();
+  voiceWant=true;voiceAcc='';voiceStart=Date.now();voiceSpoke=false;
+  const show=full=>{const v=voiceNorm(full);q.value=base&&v?base+' '+v:(base||v);renderPreview()};
+  const spawn=first=>{
+    rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+    let sessTxt='';
+    rec.onstart=()=>{listening=true;$('#mic').classList.add('on');$('.qwrap').classList.add('listen');q.placeholder='Ouvindo… fale a tarefa (toque no microfone para parar)';if(first)play('on');voiceArm()};
+    rec.onspeechstart=()=>{voiceSpoke=true;clearTimeout(voiceTimer)};
+    rec.onresult=ev=>{
+      voiceSpoke=true;sessTxt='';for(const r of ev.results)sessTxt+=r[0].transcript+' ';
+      show((voiceAcc+' '+sessTxt).trim());voiceArm();
+    };
+    rec.onerror=ev=>{
+      const e=ev.error;
+      if(e==='no-speech'||e==='aborted')return;   // não é fatal: o tempo de espera decide
+      voiceWant=false;
+      if(e==='audio-capture')openMicDiag('O reconhecimento de voz não conseguiu capturar o áudio. Escolha o microfone certo abaixo e teste.');
+      else if(e==='not-allowed'||e==='service-not-allowed')openMicDiag('O navegador não liberou o microfone para o reconhecimento de voz. Permita o acesso e tente de novo.');
+      else if(e==='network')toast('A voz precisa de internet (o navegador envia o áudio para transcrição).');
+      else toast('Não consegui ouvir ('+e+')');
+    };
+    rec.onend=()=>{
+      // o navegador encerra sozinho após pausas: se o usuário não parou, continua ouvindo
+      if(voiceWant&&Date.now()-voiceStart<VOICE_MAX){
+        voiceAcc=(voiceAcc+' '+sessTxt).trim();
+        try{spawn(false);return}catch(e){}
+      }
+      clearTimeout(voiceTimer);voiceWant=false;
+      const was=listening;stopUI();freeTrack();if(was)play('off');q.focus();renderPreview();
+    };
+    try{rec.start(first&&voiceTrack?voiceTrack:undefined)}catch(e){try{rec.start()}catch(x){voiceWant=false;clearTimeout(voiceTimer);stopUI();freeTrack()}}
   };
-  rec.onerror=ev=>{
-    const e=ev.error;
-    if(e==='audio-capture')openMicDiag('O reconhecimento de voz não conseguiu capturar o áudio. Escolha o microfone certo abaixo e teste.');
-    else if(e==='not-allowed'||e==='service-not-allowed')openMicDiag('O navegador não liberou o microfone para o reconhecimento de voz. Permita o acesso e tente de novo.');
-    else if(e==='network')toast('A voz precisa de internet (o navegador envia o áudio para transcrição).');
-    else if(e==='no-speech')toast('Não ouvi nada. Tente de novo.');
-    else if(e!=='aborted')toast('Não consegui ouvir ('+e+')');
-  };
-  rec.onend=()=>{const was=listening;stopUI();freeTrack();if(was)play('off');q.focus();renderPreview()};
-  try{rec.start(voiceTrack||undefined)}catch(e){try{rec.start()}catch(x){stopUI();freeTrack()}}
+  spawn(true);
 }
 /* diagnóstico do microfone */
 let mStream=null,mAC=null,mRaf=0,mTimer=0;
@@ -1217,12 +1239,26 @@ $('#rotForm').addEventListener('submit',e=>{
 $('#bRot').onclick=()=>{renderRot();$('#dRot').showModal()};
 
 /* ---------- Configurações / backup ---------- */
-function renderCatManage(){ $('#catManage').innerHTML=Object.keys(CATS).map(k=>`<div class="setrow"><span style="width:12px;height:12px;border-radius:50%;background:${CATS[k].c}"></span><span style="flex:1">${esc(CATS[k].n)}</span><button type="button" class="btn sm" data-cat-del="${k}" ${Object.keys(CATS).length<=1?'disabled':''}>Excluir</button></div>`).join(''); }
-$('#catManage').addEventListener('click',e=>{const b=e.target.closest('[data-cat-del]');if(!b)return;const k=b.dataset.catDel;if(!confirm('Excluir esta categoria? As tarefas existentes serão movidas para Outras.'))return;Object.keys(S.days).forEach(d=>S.days[d].tasks.forEach(t=>{if(t.cat===k)t.cat='outros'}));S.routines.forEach(r=>{if(r.cat===k)r.cat='outros'});delete CATS[k];S.settings.cats=CATS;fillCats($('#fCat'));fillCats($('#rCat'));save();renderCatManage();render();});
+let catEditing=null;
+function renderCatManage(){ $('#catManage').innerHTML=Object.keys(CATS).map(k=>{
+  if(k===catEditing)return `<div class="setrow"><input type="color" id="catEdColor" value="${esc(CATS[k].c)}" style="width:34px;height:30px;padding:0;border:0;background:none"><input id="catEdName" value="${esc(CATS[k].n)}" maxlength="40" style="flex:1;min-width:0"><button type="button" class="btn sm primary" data-cat-save="${k}">Salvar</button><button type="button" class="btn sm" data-cat-cancel>Cancelar</button></div>`;
+  return `<div class="setrow"><span style="width:12px;height:12px;border-radius:50%;background:${CATS[k].c}"></span><span style="flex:1">${esc(CATS[k].n)}</span><button type="button" class="btn sm" data-cat-edit="${k}">Editar</button><button type="button" class="btn sm" data-cat-del="${k}" ${Object.keys(CATS).length<=1?'disabled':''}>Excluir</button></div>`}).join(''); }
+function saveCatEdit(k){
+  const n=$('#catEdName').value.trim();if(!n)return toast('Informe o nome da categoria');
+  if(Object.keys(CATS).some(x=>x!==k&&norm(CATS[x].n)===norm(n)))return toast('Já existe uma categoria com esse nome');
+  CATS[k]={n,c:$('#catEdColor').value};S.settings.cats=CATS;catEditing=null;
+  fillCats($('#fCat'));fillCats($('#rCat'));save();renderCatManage();render();toast('Categoria atualizada');
+}
+$('#catManage').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-cat-edit]');if(ed){catEditing=ed.dataset.catEdit;renderCatManage();const i=$('#catEdName');i.focus();i.select();return}
+  if(e.target.closest('[data-cat-cancel]')){catEditing=null;renderCatManage();return}
+  const sv=e.target.closest('[data-cat-save]');if(sv){saveCatEdit(sv.dataset.catSave);return}
+  const b=e.target.closest('[data-cat-del]');if(!b)return;const k=b.dataset.catDel;if(!confirm('Excluir esta categoria? As tarefas existentes serão movidas para Outras.'))return;Object.keys(S.days).forEach(d=>S.days[d].tasks.forEach(t=>{if(t.cat===k)t.cat='outros'}));S.routines.forEach(r=>{if(r.cat===k)r.cat='outros'});delete CATS[k];S.settings.cats=CATS;fillCats($('#fCat'));fillCats($('#rCat'));save();renderCatManage();render();});
+$('#catManage').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='catEdName'){e.preventDefault();saveCatEdit(catEditing)}if(e.key==='Escape'&&catEditing){e.stopPropagation();e.preventDefault();catEditing=null;renderCatManage()}});
 $('#bCatAdd').onclick=()=>{const name=$('#newCatName').value.trim();if(!name)return toast('Informe o nome da categoria');let key=norm(name).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');if(!key||CATS[key])return toast('Já existe uma categoria com esse nome');CATS[key]={n:name,c:$('#newCatColor').value};S.settings.cats=CATS;fillCats($('#fCat'));fillCats($('#rCat'));$('#newCatName').value='';save();renderCatManage();toast('Categoria adicionada');};
 $('#bSet').onclick=()=>{
   const st=S.settings;$('#sWork').value=(st.work||480)/60;
-  $('#sTheme').value=st.theme||'dark';renderCatManage();$('#sSound').checked=!!st.sound;$('#sVol').value=st.vol;$('#sRemind').value=String(st.remind);$('#sSys').checked=!!st.sys;
+  $('#sTheme').value=st.theme||'dark';catEditing=null;renderCatManage();$('#sSound').checked=!!st.sound;$('#sVol').value=st.vol;$('#sRemind').value=String(st.remind);$('#sSys').checked=!!st.sys;
   $('#dSet').showModal();
 };
 $('#sSave').onclick=()=>{
