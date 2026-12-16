@@ -189,6 +189,32 @@ summary{cursor:pointer;font-weight:600}
 .cat-row .bar{margin:0}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:0;width:min(640px,94vw)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
+/* ---------- v1.9: campos principais claros no tema escuro ---------- */
+body[data-theme="dark"] .qwrap #qhl,
+body[data-theme="dark"] #newDetail,
+body[data-theme="dark"] #rTitle,
+body[data-theme="dark"] #rDetail{background:#f3f6fc;color:#141a26}
+body[data-theme="dark"] .qwrap #q,
+body[data-theme="dark"] #newDetail,
+body[data-theme="dark"] #rTitle,
+body[data-theme="dark"] #rDetail{border-color:#c4cfe4}
+body[data-theme="dark"] .qwrap #q{caret-color:#141a26}
+body[data-theme="dark"] .qwrap #q::placeholder,
+body[data-theme="dark"] #newDetail::placeholder,
+body[data-theme="dark"] #rDetail::placeholder,
+body[data-theme="dark"] #rTitle::placeholder{color:#667086;opacity:1}
+body[data-theme="dark"] #qhl mark{background:#cfe3ff;color:#0b4fa8;box-shadow:0 0 0 2px #cfe3ff}
+body[data-theme="dark"] .qwrap.listen #q{border-color:var(--urgent)}
+body[data-theme="dark"] .qwrap .mic{color:#3a4a6b}
+/* ---------- v1.9: adiar tarefas e repetição ---------- */
+.carry-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--card);cursor:pointer}
+.carry-item:hover{border-color:var(--accent)}
+.carry-item input{width:18px;height:18px;flex:none}
+.carry-item .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.carry-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.repeat-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.repeat-row input[type=number]{width:70px}
+
 /* ---------- Calendário ---------- */
 .nav .date{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;white-space:nowrap;user-select:none}
 .nav .date:hover,.nav .date:focus-visible{border-color:var(--accent);outline:0;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 28%,transparent)}
@@ -315,6 +341,22 @@ footer{color:var(--muted);font-size:12px;margin-top:26px;text-align:center}
   <div id="calList"></div>
 </div></dialog>
 
+<dialog id="dCarry"><div class="dlg">
+  <h2>➡ Adiar tarefas pendentes</h2>
+  <p class="muted">Marque as tarefas que você quer adiar. As desmarcadas ficam neste dia.</p>
+  <div class="carry-bar">
+    <button type="button" class="btn sm" id="cAll">Marcar todas</button>
+    <button type="button" class="btn sm" id="cNone">Limpar</button>
+    <span style="flex:1"></span>
+    <label for="cDate" class="muted" style="font-size:13px">Adiar para</label><input type="date" id="cDate">
+  </div>
+  <div id="cList"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+    <button type="button" class="btn" data-close>Cancelar</button>
+    <button type="button" class="btn primary" id="cGo">Adiar</button>
+  </div>
+</div></dialog>
+
 <dialog id="dRot"><div class="dlg">
   <h2>🔁 Rotinas diárias</h2>
   <p class="muted">Tarefas fixas que aparecem sozinhas nos dias marcados. Você só marca como feita.</p>
@@ -328,7 +370,11 @@ footer{color:var(--muted);font-size:12px;margin-top:26px;text-align:center}
     <div><label>Duração estimada (ex.: 30, 1h30)</label><input id="rEst" placeholder="30"></div>
     <div><label>Horário (opcional)</label><input id="rTime" type="time"></div>
     <div><label>Avisar antes do horário</label><select id="rRemind"><option value="0">Sem aviso</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></div>
-    <div class="full"><label>Dias da semana</label><div class="days" id="rDays"></div></div>
+    <div class="full"><label>Repetição</label><div class="repeat-row">
+      <select id="rFreq"><option value="weekly">Toda semana, nos dias marcados</option><option value="days">A cada X dias (ex.: de 15 em 15)</option><option value="weeks">A cada X semanas</option><option value="months">A cada X meses</option></select>
+      <span id="rEveryWrap" hidden>a cada <input id="rEvery" type="number" min="1" max="60" value="1"> <span id="rEveryUnit">dias</span></span></div></div>
+    <div class="full" id="rDaysWrap"><label>Dias da semana</label><div class="days" id="rDays"></div></div>
+    <div id="rStartWrap" hidden><label id="rStartLbl" for="rStart">Primeira vez em</label><input id="rStart" type="date"></div>
     <div class="full" style="display:flex;gap:8px;justify-content:flex-end">
       <button type="button" class="btn" id="rCancel" hidden>Cancelar edição</button>
       <button class="btn primary">Salvar rotina</button>
@@ -436,10 +482,41 @@ function ensureRoutines(k){
   const D=S.days[k];if(D.generated||k<todayKey())return;
   D.generated=true;const wd=parseKey(k).getDay();
   S.routines.forEach(r=>{
-    if(r.days.includes(wd)&&!D.tasks.some(t=>t.routineId===r.id))
+    if(routineOn(r,k)&&!D.tasks.some(t=>t.routineId===r.id))
       D.tasks.push(mk({title:r.title,detail:r.detail||'',cat:r.cat,est:r.est,time:r.time,remind:r.remind||0,prio:r.prio||'normal',type:'rotina',routineId:r.id,order:(r.time?+r.time.replace(':',''):9999)}));
   });
   save();
+}
+
+
+/* ---------- Repetição de rotinas ---------- */
+const dnum=k=>{const [y,m,d]=k.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+function routineOn(r,k){
+  const f=r.freq||'weekly',d=parseKey(k);
+  if(f==='weekly')return (r.days||[]).includes(d.getDay());
+  const st=r.start||k,n=Math.max(1,+r.every||1);
+  if(k<st)return false;
+  if(f==='days')return (dnum(k)-dnum(st))%n===0;
+  if(f==='weeks'){
+    if(!(r.days||[]).includes(d.getDay()))return false;
+    const wk=x=>Math.floor((dnum(x)+4)/7);   // semanas começando no domingo
+    return (wk(k)-wk(st))%n===0;
+  }
+  if(f==='months'){
+    const s=parseKey(st),mm=(d.getFullYear()-s.getFullYear())*12+d.getMonth()-s.getMonth();
+    if(mm%n)return false;
+    const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    return d.getDate()===Math.min(s.getDate(),last);
+  }
+  return false;
+}
+function routineDesc(r){
+  const f=r.freq||'weekly',n=+r.every||1,dd=(r.days||[]).map(d=>DOW[d]).join(', ');
+  const since=r.start?` (desde ${parseKey(r.start).toLocaleDateString('pt-BR')})`:'';
+  if(f==='days')return (n===1?'todo dia':`a cada ${n} dias`)+since;
+  if(f==='weeks')return (n===1?'toda semana':`a cada ${n} semanas`)+' · '+dd+since;
+  if(f==='months')return (n===1?'todo mês':`a cada ${n} meses`)+`, dia ${parseKey(r.start).getDate()}`+since;
+  return dd;
 }
 
 /* ---------- Cronômetro ---------- */
@@ -1077,7 +1154,7 @@ function render(){
         <div><div class="bar" title="Estimado"><i style="width:${o.est/maxv*100}%;background:${c.c}55"></i></div><div class="bar" style="margin-top:3px" title="Realizado"><i style="width:${Math.min(100,o.sp/60/maxv*100)}%;background:${c.c}"></i></div></div>
         <span class="muted">est. ${fmtMin(o.est)} · real ${fmtMin(o.sp/60)} · ${o.d}/${o.n} feitas</span></div>`}).join(''):'<div class="muted">Sem dados ainda.</div>'}
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button class="btn" data-act="carry" ${carryN?'':'disabled'}>➡ Levar ${carryN} pendente(s) para o dia seguinte</button>
+      <button class="btn" data-act="carry" ${carryN?'':'disabled'}>➡ Adiar tarefas… (${carryN} pendente${carryN===1?'':'s'})</button>
       <span class="muted" style="font-size:12.5px">Rotinas não são levadas: elas reaparecem sozinhas.</span></div></details>`;
 
   const openSt={};document.querySelectorAll('#view details').forEach(d=>openSt[d.dataset.k]=d.open);
@@ -1165,15 +1242,27 @@ $('#view').addEventListener('dblclick',e=>{
   inp.addEventListener('blur',()=>commit(true));
 });
 function carry(){
-  const D=day(cur),nx=shift(cur,1);
-  const mv=D.tasks.filter(t=>!t.done&&t.type!=='rotina');
-  if(!mv.length)return toast('Nada para levar');
-  if(!confirm(`Levar ${mv.length} tarefa(s) pendente(s) para ${parseKey(nx).toLocaleDateString('pt-BR')}?`))return;
+  const D=day(cur),mv=D.tasks.filter(t=>!t.done&&t.type!=='rotina');
+  if(!mv.length)return toast('Nada para adiar');
+  $('#cDate').min=shift(cur,1);$('#cDate').value=shift(cur,1);
+  $('#cList').innerHTML=mv.map(t=>`<label class="carry-item"><input type="checkbox" value="${t.id}" checked><span class="t">${esc(t.title)}</span>${t.time?`<span class="muted" style="font-size:12.5px">${t.time}</span>`:''}<span class="b prio-${t.prio==='urgent'?'urgent':t.prio==='low'?'low':'normal'}">${PRIO[t.prio]||'Normal'}</span></label>`).join('');
+  updCarry();$('#dCarry').showModal();
+}
+function updCarry(){const n=document.querySelectorAll('#cList input:checked').length;$('#cGo').textContent=n?`Adiar ${n} tarefa${n===1?'':'s'}`:'Adiar';$('#cGo').disabled=!n}
+$('#cList').addEventListener('change',updCarry);
+$('#cAll').onclick=()=>{document.querySelectorAll('#cList input').forEach(c=>c.checked=true);updCarry()};
+$('#cNone').onclick=()=>{document.querySelectorAll('#cList input').forEach(c=>c.checked=false);updCarry()};
+$('#cGo').onclick=()=>{
+  const ids=[...document.querySelectorAll('#cList input:checked')].map(c=>c.value),nx=$('#cDate').value;
+  if(!ids.length)return toast('Marque ao menos uma tarefa');
+  if(!nx||nx<=cur)return toast('Escolha uma data depois deste dia');
+  const D=day(cur),mv=D.tasks.filter(t=>ids.includes(t.id));
   mv.forEach(stopT);
   D.tasks=D.tasks.filter(t=>!mv.includes(t));
-  const N=day(nx);mv.forEach(t=>{t.type='planejada';N.tasks.push(t)});
-  save();render();toast('Pendências levadas para o dia seguinte');
-}
+  const N=day(nx);mv.forEach(t=>{t.type='planejada';t.n={};N.tasks.push(t)});
+  save();$('#dCarry').close();render();
+  toast(`${mv.length} tarefa${mv.length===1?'':'s'} adiada${mv.length===1?'':'s'} para ${parseKey(nx).toLocaleDateString('pt-BR')}`);
+};
 
 /* ---------- Navegação ---------- */
 function go(k){cur=k;$('#fType').value=k>todayKey()?'planejada':'demanda';render()}
@@ -1197,7 +1286,7 @@ $('#rDays').innerHTML=DOW.map((n,i)=>`<label><input type="checkbox" value="${i}"
 
 function renderRot(){
   const L=[...S.routines].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
-  $('#rotList').innerHTML=L.length?L.map(r=>`<div class="rrow"><div><b>${esc(r.title)}</b><div class="muted" style="font-size:12.5px">${esc(CATS[r.cat]?.n||'Outros')} · ${r.days.map(d=>DOW[d]).join(', ')}${r.time?' · '+r.time:''}${r.est?' · '+fmtMin(r.est):''}${r.remind?' · 🔔 '+fmtMin(r.remind):''}${r.detail?' · 📝 '+esc(r.detail):''}</div></div>
+  $('#rotList').innerHTML=L.length?L.map(r=>`<div class="rrow"><div><b>${esc(r.title)}</b><div class="muted" style="font-size:12.5px">${esc(CATS[r.cat]?.n||'Outros')} · ${esc(routineDesc(r))}${r.time?' · '+r.time:''}${r.est?' · '+fmtMin(r.est):''}${r.remind?' · 🔔 '+fmtMin(r.remind):''}${r.detail?' · 📝 '+esc(r.detail):''}</div></div>
     <div style="display:flex;gap:6px"><button class="btn sm" data-redit="${r.id}">Editar</button><button class="btn sm" data-rdel="${r.id}">Excluir</button></div></div>`).join('')
     :`<div class="empty">Nenhuma rotina ainda.<br><br><button class="btn" id="bSample">✨ Carregar exemplos (estoque/operação)</button></div>`;
 }
@@ -1211,7 +1300,8 @@ $('#rotList').addEventListener('click',e=>{
   }
   if(ed){const r=S.routines.find(x=>x.id===ed.dataset.redit);editingR=r.id;
     $('#rTitle').value=r.title;$('#rDetail').value=r.detail||'';$('#rCat').value=r.cat;$('#rPrio').value=r.prio||'normal';$('#rEst').value=r.est?fmtMin(r.est):'';$('#rTime').value=r.time||'';$('#rRemind').value=String(r.remind||0);
-    document.querySelectorAll('#rDays input').forEach(c=>c.checked=r.days.includes(+c.value));
+    document.querySelectorAll('#rDays input').forEach(c=>c.checked=(r.days||[]).includes(+c.value));
+    $('#rFreq').value=r.freq||'weekly';$('#rEvery').value=r.every||1;$('#rStart').value=r.start||todayKey();updRepeatUI();
     $('#rotFormTitle').textContent='Editar rotina';$('#rCancel').hidden=false;$('#rTitle').focus()}
   if(dl){const id=dl.dataset.rdel,r=S.routines.find(x=>x.id===id);if(!confirm('Excluir a rotina "'+r.title+'"? As ocorrências pendentes de hoje em diante serão removidas.'))return;
     S.routines=S.routines.filter(x=>x.id!==id);
@@ -1219,20 +1309,32 @@ $('#rotList').addEventListener('click',e=>{
     save();renderRot();render()}
 });
 function resetRotForm(){editingR=null;$('#rotForm').reset();$('#rDetail').value='';$('#rRemind').value=String(S.settings.remind);$('#rotFormTitle').textContent='Nova rotina';$('#rCancel').hidden=true;
-  document.querySelectorAll('#rDays input').forEach(c=>c.checked=+c.value>=1&&+c.value<=5)}
+  document.querySelectorAll('#rDays input').forEach(c=>c.checked=+c.value>=1&&+c.value<=5);
+  $('#rFreq').value='weekly';$('#rEvery').value=1;$('#rStart').value=todayKey();updRepeatUI()}
 $('#rCancel').onclick=resetRotForm;
+function updRepeatUI(){
+  const f=$('#rFreq').value;
+  $('#rEveryWrap').hidden=f==='weekly';
+  $('#rEveryUnit').textContent={days:'dias',weeks:'semanas',months:'meses'}[f]||'';
+  $('#rDaysWrap').hidden=!(f==='weekly'||f==='weeks');
+  $('#rStartWrap').hidden=f==='weekly';
+  $('#rStartLbl').textContent=f==='months'?'Primeira vez em (define o dia do mês)':'Primeira vez em';
+}
+$('#rFreq').onchange=updRepeatUI;
+$('#rStart').value=todayKey();
 function syncRoutines(){
   const tk=todayKey();
   for(const k in S.days){if(k<tk)continue;const D=S.days[k],wd=parseKey(k).getDay();
-    D.tasks=D.tasks.filter(t=>{if(!t.routineId||t.done||t.runningSince)return true;const r=S.routines.find(x=>x.id===t.routineId);return r&&r.days.includes(wd)});
+    D.tasks=D.tasks.filter(t=>{if(!t.routineId||t.done||t.runningSince)return true;const r=S.routines.find(x=>x.id===t.routineId);return r&&routineOn(r,k)});
     D.tasks.forEach(t=>{if(!t.routineId||t.done)return;const r=S.routines.find(x=>x.id===t.routineId);if(r){if(t.time!==r.time||t.est!==r.est||t.remind!==(r.remind||0)||t.detail!==(r.detail||''))t.n={};t.title=r.title;t.detail=r.detail||'';t.cat=r.cat;t.est=r.est;t.time=r.time;t.remind=r.remind||0;t.prio=r.prio||'normal'}});
     D.generated=false}
 }
 $('#rotForm').addEventListener('submit',e=>{
   e.preventDefault();
   const days=[...document.querySelectorAll('#rDays input:checked')].map(c=>+c.value);
-  if(!days.length)return toast('Marque ao menos um dia da semana');
-  const data={title:$('#rTitle').value.trim(),detail:$('#rDetail').value.trim(),cat:$('#rCat').value,prio:$('#rPrio').value,est:parseDur($('#rEst').value),time:$('#rTime').value,remind:+$('#rRemind').value,days};
+  const freq=$('#rFreq').value,every=Math.min(60,Math.max(1,parseInt($('#rEvery').value)||1)),start=$('#rStart').value||todayKey();
+  if((freq==='weekly'||freq==='weeks')&&!days.length)return toast('Marque ao menos um dia da semana');
+  const data={freq,every:freq==='weekly'?1:every,start:freq==='weekly'?'':start,title:$('#rTitle').value.trim(),detail:$('#rDetail').value.trim(),cat:$('#rCat').value,prio:$('#rPrio').value,est:parseDur($('#rEst').value),time:$('#rTime').value,remind:+$('#rRemind').value,days:(freq==='weekly'||freq==='weeks')?days:[]};
   if(editingR)Object.assign(S.routines.find(r=>r.id===editingR),data);else S.routines.push(Object.assign({id:uid()},data));
   syncRoutines();save();resetRotForm();renderRot();render();toast('Rotina salva');
 });
@@ -1295,7 +1397,7 @@ function calTasks(k,withRot){
   if(D)D.tasks.forEach(t=>{if(withRot||t.type!=='rotina')out.push(t)});
   if(withRot&&k>=todayKey()&&!(D&&D.generated)){
     const wd=parseKey(k).getDay();
-    S.routines.forEach(r=>{if(r.days.includes(wd))out.push({id:'v'+r.id,title:r.title,prio:r.prio||'normal',time:r.time||'',est:r.est,type:'rotina',done:false,virt:true})});
+    S.routines.forEach(r=>{if(routineOn(r,k))out.push({id:'v'+r.id,title:r.title,prio:r.prio||'normal',time:r.time||'',est:r.est,type:'rotina',done:false,virt:true})});
   }
   return out.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
 }
