@@ -1,11 +1,11 @@
 {
-  "id": "./Meu-Dia.html",
+  "id": "./",
   "name": "Meu Dia",
   "short_name": "Meu Dia",
   "description": "Organize as tarefas, rotinas e imprevistos do seu dia.",
   "lang": "pt-BR",
   "dir": "ltr",
-  "start_url": "./Meu-Dia.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

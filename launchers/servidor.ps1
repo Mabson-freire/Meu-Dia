@@ -10,7 +10,7 @@ $mime = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript'; '.css'='
 while ($l.IsListening) {
   $c = $l.GetContext(); $rq = $c.Request; $rs = $c.Response
   $p = [System.Uri]::UnescapeDataString($rq.Url.AbsolutePath)
-  if ($p -eq '/') { $p = '/Meu-Dia.html' }
+  if ($p -eq '/') { $p = '/index.html' }
   $full = [System.IO.Path]::GetFullPath((Join-Path $root ($p.TrimStart('/') -replace '/', '\')))
   if ($full.StartsWith($root) -and (Test-Path $full -PathType Leaf)) {
     $ext = [System.IO.Path]::GetExtension($full).ToLower()
