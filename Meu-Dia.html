@@ -69,12 +69,11 @@ h1{font-size:20px;margin:0;display:flex;align-items:center;gap:10px}
 @keyframes rise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-2.5px);opacity:0}}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 @keyframes alarm{0%,100%{box-shadow:0 3px 0 rgba(0,0,0,.14)}50%{box-shadow:0 0 0 4px rgba(229,72,77,.35),0 3px 0 rgba(0,0,0,.14)}}
-.qwrap #q,.qwrap #qhl{padding-right:50px}
 .mic{position:absolute;right:5px;top:5px;z-index:2;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:17px;padding:0}
 .mic:hover{background:var(--soft)}
 .mic.on{background:var(--urgent);border-color:var(--urgent);color:#fff;animation:micp 1s ease-in-out infinite}
 .mic:disabled{opacity:.4;cursor:not-allowed}
-.qwrap.listen #q{border-color:var(--urgent)}
+.qwrap.listen{border-color:var(--urgent)}
 @keyframes micp{50%{box-shadow:0 0 0 6px rgba(229,72,77,.3)}}
 #nt{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:55;width:min(350px,calc(100vw - 32px))}
 .nc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.22);animation:ncin .3s ease-out}
@@ -118,12 +117,13 @@ h1{font-size:20px;margin:0;display:flex;align-items:center;gap:10px}
 .fld.grow{flex:1 1 260px;min-width:200px}
 #fPrio{width:128px}#fCat{width:150px}#fType{width:140px}#fRem{width:118px}
 .add select,.add .btn{height:44px}
-.qwrap{position:relative}
-.qwrap #q,.qwrap #qhl{display:block;width:100%;height:44px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:16px/22px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal}
-.qwrap #q{position:relative;z-index:1;background:transparent;color:transparent;caret-color:var(--text)}
+.qwrap{position:relative;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.qwrap:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.qwrap #q,.qwrap #qhl{display:block;width:calc(100% - 46px);height:42px;margin:0;padding:10px 6px 10px 12px;border:0;border-radius:8px 0 0 8px;font:16px/22px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal}
+.qwrap #q{position:relative;z-index:1;background:transparent;color:transparent;caret-color:var(--text);outline:0}
 .qwrap #q::placeholder{color:var(--muted);opacity:1}
 .qwrap #q::selection{background:rgba(43,108,255,.28);color:transparent}
-.qwrap #qhl{position:absolute;left:0;top:0;border-color:transparent;background:var(--card);color:var(--text);white-space:pre;overflow:hidden;pointer-events:none}
+.qwrap #qhl{position:absolute;left:0;top:0;background:transparent;color:var(--text);white-space:pre;overflow:hidden;pointer-events:none}
 #qhl mark{background:var(--sc-bg);color:var(--sc-fg);border-radius:4px;box-shadow:0 0 0 2px var(--sc-bg)}
 .sc{background:var(--sc-bg);color:var(--sc-fg);border-radius:4px;padding:0 4px}
 .hint{color:var(--muted);font-size:12.5px;margin-top:8px}
@@ -190,22 +190,29 @@ summary{cursor:pointer;font-weight:600}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:0;width:min(640px,94vw)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 /* ---------- v1.9: campos principais claros no tema escuro ---------- */
-body[data-theme="dark"] .qwrap #qhl,
+body[data-theme="dark"] .qwrap,
 body[data-theme="dark"] #newDetail,
 body[data-theme="dark"] #rTitle,
 body[data-theme="dark"] #rDetail{background:#f3f6fc;color:#141a26}
-body[data-theme="dark"] .qwrap #q,
+body[data-theme="dark"] .qwrap,
 body[data-theme="dark"] #newDetail,
 body[data-theme="dark"] #rTitle,
 body[data-theme="dark"] #rDetail{border-color:#c4cfe4}
 body[data-theme="dark"] .qwrap #q{caret-color:#141a26}
+body[data-theme="dark"] .qwrap #qhl{color:#141a26}
 body[data-theme="dark"] .qwrap #q::placeholder,
 body[data-theme="dark"] #newDetail::placeholder,
 body[data-theme="dark"] #rDetail::placeholder,
 body[data-theme="dark"] #rTitle::placeholder{color:#667086;opacity:1}
 body[data-theme="dark"] #qhl mark{background:#cfe3ff;color:#0b4fa8;box-shadow:0 0 0 2px #cfe3ff}
-body[data-theme="dark"] .qwrap.listen #q{border-color:var(--urgent)}
+body[data-theme="dark"] .qwrap.listen{border-color:var(--urgent)}
 body[data-theme="dark"] .qwrap .mic{color:#3a4a6b}
+
+.dt-edit{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.dt-edit textarea{width:100%;box-sizing:border-box;min-height:84px;padding:9px 11px;line-height:1.45;border-radius:9px;font-size:14px}
+.dt-edit .row{display:flex;gap:6px;align-items:center}
+.dt-edit .row .hint{font-size:12px;color:var(--muted);margin-left:auto}
+body[data-theme="dark"] .dt-edit textarea{background:#f3f6fc;color:#141a26;border-color:#c4cfe4}
 /* ---------- v1.9: adiar tarefas e repetição ---------- */
 .carry-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--card);cursor:pointer}
 .carry-item:hover{border-color:var(--accent)}
@@ -1090,10 +1097,13 @@ function rowHTML(t){
     <button class="chk" data-act="done" data-id="${t.id}" title="${t.done?'Reabrir':'Concluir'}">${t.done?'✓':''}</button>
     <div class="main">
       <div class="title" data-title="${t.id}" title="Duplo clique para editar">${esc(t.title)}</div>
-      ${t.detail?`<div class="task-detail">${esc(t.detail)}</div>`:''}
+      ${editDetailId===t.id
+        ?`<div class="dt-edit"><textarea data-detail-ed="${t.id}" rows="3" placeholder="Orientações, checklist, observações...">${esc(detailDraft)}</textarea><div class="row"><button class="btn sm primary" data-act="detail-save" data-id="${t.id}">Salvar</button><button class="btn sm" data-act="detail-cancel" data-id="${t.id}">Cancelar</button><span class="hint">Ctrl+Enter salva · Esc cancela</span></div></div>`
+        :(t.detail?`<div class="task-detail">${esc(t.detail)}</div>`:'')}
       <div class="meta">
         <button class="b prio-${t.prio}" data-act="prio" data-id="${t.id}" title="Clique para mudar a prioridade">${t.prio==='urgent'?'🔴 ':''}${PRIO[t.prio]}</button>
         <span class="b" style="background:${c.c}22;color:${c.c}">${esc(c.n)}</span>
+        <button class="b" data-act="detail" data-id="${t.id}" title="${t.detail?'Editar detalhamento':'Adicionar detalhamento'}">${t.detail?'✎ detalhe':'＋ detalhe'}</button>
         <button class="b" data-act="est" data-id="${t.id}" title="Definir tempo estimado">${t.est?'⏱ '+fmtMin(t.est):'＋ tempo'}</button>
         ${timeBtn}${remBtn}${flags}
         ${t.type==='rotina'?'<span class="b">🔁 Rotina</span>':''}${t.type==='demanda'?'<span class="b">⚡ Imprevisto</span>':''}
@@ -1106,6 +1116,7 @@ function rowHTML(t){
     </div></div>`;
 }
 
+let editDetailId=null,detailDraft='';
 function render(){
   const D=day(cur),tasks=D.tasks,pend=sorted(tasks),done=tasks.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
   const isToday=cur===todayKey();
@@ -1182,7 +1193,7 @@ function tick(){
   checkNotifs();
   if(alertSig()!==lastSig){
     const a=document.activeElement;
-    if(!(a&&a.tagName==='INPUT'&&a.closest('#view')))render();
+    if(!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.closest('#view')))render();
   }
   tickTitle();
 }
@@ -1207,6 +1218,9 @@ $('#view').addEventListener('click',e=>{
   if(act==='carry')return carry();
   if(act==='goto'){go(el.dataset.day);return}
   const f=findTask(id);if(!f)return;const t=f.t;
+  if(act==='detail'){editDetailId=t.id;detailDraft=t.detail||'';render();const ta=document.querySelector('[data-detail-ed="'+t.id+'"]');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}return}
+  if(act==='detail-cancel'){editDetailId=null;render();return}
+  if(act==='detail-save'){const ta=document.querySelector('[data-detail-ed="'+t.id+'"]');t.detail=ta?ta.value.trim():t.detail;editDetailId=null;save();render();toast('Detalhamento salvo');return}
   if(act==='done'){
     if(!t.done){stopT(t);t.done=true;t.doneAt=Date.now()}else{t.done=false;t.doneAt=null;t.n={}}
   }else if(act==='timer'){
@@ -1230,6 +1244,12 @@ $('#view').addEventListener('click',e=>{
   if(act==='time'||act==='est'||act==='remind')t.n={};
   save();const before=partyUntil;render();
   if(act==='done'&&t.done&&partyUntil===before)play('done');
+});
+$('#view').addEventListener('input',e=>{if(e.target.matches('[data-detail-ed]'))detailDraft=e.target.value});
+$('#view').addEventListener('keydown',e=>{
+  const ta=e.target.closest&&e.target.closest('[data-detail-ed]');if(!ta)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();editDetailId=null;render()}
+  else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();const b=document.querySelector('[data-act="detail-save"]');if(b)b.click()}
 });
 $('#view').addEventListener('change',e=>{const box=e.target.closest('[data-detail]');if(!box)return;const f=findTask(box.dataset.detail);if(f){f.t.detail=box.value.trim();save()}});
 $('#view').addEventListener('dblclick',e=>{
@@ -1363,6 +1383,9 @@ $('#bSet').onclick=()=>{
   $('#sTheme').value=st.theme||'dark';catEditing=null;renderCatManage();$('#sSound').checked=!!st.sound;$('#sVol').value=st.vol;$('#sRemind').value=String(st.remind);$('#sSys').checked=!!st.sys;
   $('#dSet').showModal();
 };
+// prévia imediata do tema; se fechar sem salvar, volta ao tema salvo
+$('#sTheme').onchange=()=>{document.body.dataset.theme=$('#sTheme').value};
+$('#dSet').addEventListener('close',()=>{document.body.dataset.theme=S.settings.theme||'dark'});
 $('#sSave').onclick=()=>{
   const h=parseFloat($('#sWork').value),st=S.settings;
   if(h>0&&h<=16)st.work=Math.round(h*60);
