@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu Dia</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--text:#1c2230;--muted:#6a7387;--line:#e2e5ec;--accent:#2b6cff;--urgent:#e5484d;--low:#2b6cff;--normal:#2f9e6b;--ok:#2f9e6b;--warn:#e39b1b;--soft:#eef1f7;--sc-bg:#d8ecfd;--sc-fg:#1479c9;--yellow:#f5c211}
+body[data-theme="dark"]{--bg:#13161c;--card:#1c212b;--text:#e8ebf1;--muted:#98a1b4;--line:#2b3240;--accent:#6b97ff;--low:#6b97ff;--normal:#3dbb85;--soft:#252b37;--sc-bg:#1f3b55;--sc-fg:#8ccaff}
+body[data-theme="light"]{--bg:#f5eee4;--card:#fffaf2;--text:#382f29;--muted:#82766b;--line:#e7d9c8;--accent:#b66a3c;--low:#6685a8;--normal:#54866a;--soft:#f0e5d8;--sc-bg:#d8ecfd;--sc-fg:#1479c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 60px}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+header{display:grid;grid-template-columns:1fr auto;grid-template-areas:"t a" "n a";gap:6px 16px;align-items:center;margin-bottom:12px}
+header h1{grid-area:t}
+header .nav{grid-area:n;flex-wrap:wrap}
+header .pet{grid-area:a;align-self:start}
+@media(max-width:760px){header{grid-template-areas:"t a" "n n"}}
+h1{font-size:20px;margin:0}
+.pet{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--normal);border-radius:14px;padding:6px 14px 6px 8px;box-shadow:0 3px 0 rgba(0,0,0,.14);transition:border-color .3s}
+.pet svg{display:block;overflow:visible}
+#petArt svg{width:76px;height:68px}
+#moodT{font:800 13px/1.2 ui-monospace,"Courier New",monospace;text-transform:uppercase;letter-spacing:.04em}
+#moodS{font-size:11.5px;color:var(--muted)}
+.hp{display:flex;align-items:center;gap:3px;margin-top:4px}
+.hp svg{width:16px;height:14px}
+.hp-on{fill:#ff4d6d}.hp-off{fill:var(--line)}
+.hpl{font:800 10px/1 ui-monospace,"Courier New",monospace;color:var(--muted);margin-right:2px}
+.pb{transform-box:fill-box;transform-origin:50% 100%}
+.pet.lv0 .pb{animation:hop 1s ease-in-out infinite}
+.pet.lv1 .pb{animation:bob 2.2s ease-in-out infinite}
+.pet.lv2 .pb{animation:bob 3.2s ease-in-out infinite}
+.pet.lv3 .pb{animation:sway 2.4s ease-in-out infinite}
+.pet.lv4 .pb{animation:tremble .35s linear infinite}
+.pet.lv5 .pb{animation:shake .25s linear infinite}
+.pet.lv5{animation:alarm .9s ease-in-out infinite}
+.pet .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+.pet .glow{animation:glow 1.8s ease-in-out infinite}
+.pet .tw{transform-box:fill-box;transform-origin:center;animation:tw 1.4s ease-in-out infinite}
+.pet .drop{animation:drip 1.6s ease-in infinite}
+.pet .tear{animation:tear 1.2s ease-in-out infinite}
+.pet .steam{animation:rise 1.2s ease-out infinite}
+.pet.lv0 .hp-on{transform-box:fill-box;transform-origin:center;animation:beat 1.1s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-1.4px) scale(.97,1.04)}60%{transform:translateY(-1.4px)}85%{transform:translateY(0) scale(1.06,.93)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.5px)}}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes tremble{0%,100%{transform:translateX(0)}25%{transform:translateX(-.25px)}75%{transform:translateX(.25px)}}
+@keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-.5px,.2px) rotate(-3deg)}40%{transform:translate(.5px,-.2px) rotate(3deg)}60%{transform:translate(-.4px,.2px) rotate(-2deg)}80%{transform:translate(.4px,0) rotate(2deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+@keyframes drip{0%{transform:translateY(-1px);opacity:0}20%{opacity:1}100%{transform:translateY(4px);opacity:0}}
+@keyframes tear{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
+@keyframes rise{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-2.5px);opacity:0}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes alarm{0%,100%{box-shadow:0 3px 0 rgba(0,0,0,.14)}50%{box-shadow:0 0 0 4px rgba(229,72,77,.35),0 3px 0 rgba(0,0,0,.14)}}
+.qwrap #q,.qwrap #qhl{padding-right:50px}
+.mic{position:absolute;right:5px;top:5px;z-index:2;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:17px;padding:0}
+.mic:hover{background:var(--soft)}
+.mic.on{background:var(--urgent);border-color:var(--urgent);color:#fff;animation:micp 1s ease-in-out infinite}
+.mic:disabled{opacity:.4;cursor:not-allowed}
+.qwrap.listen #q{border-color:var(--urgent)}
+@keyframes micp{50%{box-shadow:0 0 0 6px rgba(229,72,77,.3)}}
+#nt{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:55;width:min(350px,calc(100vw - 32px))}
+.nc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.22);animation:ncin .3s ease-out}
+.nc.k-late{border-left-color:var(--urgent)}
+.nc.k-over{border-left-color:var(--warn)}
+.nc .nt{font-weight:700;padding-right:22px}
+.nc .ns{font-size:13px;color:var(--muted);margin-top:2px;word-break:break-word}
+.nc .na{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.nc .x{float:right;border:0;background:none;color:var(--muted);font-size:14px;padding:0 2px;margin:-2px -4px 0 0}
+@keyframes ncin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.setrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.setrow label{display:flex;gap:6px;align-items:center}
+#bSnd.lock{animation:micp 1.4s ease-in-out infinite}
+[hidden]{display:none!important}
+.nbar{background:color-mix(in srgb,var(--warn) 14%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tips{margin:6px 0 0;padding-left:20px;font-size:13.5px}.tips li{margin:4px 0}
+.okc{color:var(--ok);font-weight:600}.errc{color:var(--urgent);font-weight:600}
+.pet.party.lv0 .pb{animation:hop .45s ease-in-out infinite}
+.pet.party{border-color:var(--yellow)!important}
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.cf{position:absolute;top:-16px;animation:cfall linear forwards}
+@keyframes cfall{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+.win{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:var(--card);border:3px solid var(--yellow);border-radius:16px;padding:14px 26px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.2),0 0 0 6px rgba(245,194,17,.25);animation:winin .5s cubic-bezier(.2,1.6,.4,1) both,wout .5s ease-in 4.2s forwards;pointer-events:auto;cursor:pointer;max-width:90vw}
+.win b{display:block;font:800 22px/1.2 ui-monospace,"Courier New",monospace;letter-spacing:.06em;color:var(--text)}
+.win span{font-size:13px;color:var(--muted)}
+.win i{font-style:normal;font-size:34px;display:block;animation:hop .6s ease-in-out infinite}
+@keyframes winin{from{transform:translateX(-50%) scale(.3);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes wout{to{transform:translateX(-50%) translateY(-20px) scale(.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pet,.pet *,.cf,.win,.win i{animation:none!important}.cf{display:none}}
+.nav{display:flex;gap:6px;align-items:center}
+.nav .date{min-width:200px;text-align:center;font-weight:600}
+.nav .date::first-letter{text-transform:uppercase}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:3px 9px;font-size:13px}
+.tag-today{font-size:11px;background:var(--accent);color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.add{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.add .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.fld{display:flex;flex-direction:column;gap:3px}
+.fld label{font-size:12px;font-weight:600;color:var(--muted)}
+.fld.grow{flex:1 1 260px;min-width:200px}
+#fPrio{width:128px}#fCat{width:150px}#fType{width:140px}#fRem{width:118px}
+.add select,.add .btn{height:44px}
+.qwrap{position:relative}
+.qwrap #q,.qwrap #qhl{display:block;width:100%;height:44px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:16px/22px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal}
+.qwrap #q{position:relative;z-index:1;background:transparent;color:transparent;caret-color:var(--text)}
+.qwrap #q::placeholder{color:var(--muted);opacity:1}
+.qwrap #q::selection{background:rgba(43,108,255,.28);color:transparent}
+.qwrap #qhl{position:absolute;left:0;top:0;border-color:transparent;background:var(--card);color:var(--text);white-space:pre;overflow:hidden;pointer-events:none}
+#qhl mark{background:var(--sc-bg);color:var(--sc-fg);border-radius:4px;box-shadow:0 0 0 2px var(--sc-bg)}
+.sc{background:var(--sc-bg);color:var(--sc-fg);border-radius:4px;padding:0 4px}
+.hint{color:var(--muted);font-size:12.5px;margin-top:8px}
+.hint code{background:var(--soft);padding:1px 5px;border-radius:5px}
+.parsed{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.parsed:empty{display:none}
+.pv{display:inline-flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent);border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;font-weight:600}
+.pv button{border:0;background:none;color:inherit;opacity:.7;padding:0 6px;font-size:12px}
+.pv button:hover{opacity:1}
+.pv.off{opacity:.6;text-decoration:line-through;background:var(--soft);color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .lbl{color:var(--muted);font-size:12.5px}
+.stat .val{font-size:22px;font-weight:700}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.bar.over>i{background:var(--urgent)}
+.warn{color:var(--urgent);font-size:12.5px;margin-top:4px}
+.focus{border-left:5px solid var(--accent);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.focus.run{border-left-color:var(--ok)}
+.focus .t{flex:1 1 260px}.focus .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.focus .n{font-size:18px;font-weight:700}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px}
+.clock.hot{color:var(--urgent)}
+.alert{border-left:5px solid var(--urgent);background:color-mix(in srgb,var(--urgent) 6%,var(--card));margin-bottom:14px}
+.atitle{font-weight:700;color:var(--urgent);margin-bottom:6px}
+.arow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.arow .atxt{min-width:0;flex:1;word-break:break-word}
+h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:18px 2px 8px}
+.task{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--normal);border-radius:10px;padding:9px 10px;margin-bottom:7px}
+.task.p-urgent{border-left-color:var(--urgent);background:color-mix(in srgb,var(--urgent) 7%,var(--card))}
+.task.p-low{border-left-color:var(--low)}
+.task.running{box-shadow:0 0 0 2px var(--ok)}
+.task.late{border-color:color-mix(in srgb,var(--urgent) 45%,var(--line))}
+.task.overrun{box-shadow:0 0 0 2px var(--urgent)}
+.task.done{opacity:.65;border-left-color:var(--muted)}
+.task.done .title{text-decoration:line-through}
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);background:none;flex:none;margin-top:1px;display:grid;place-items:center;padding:0;font-size:14px;line-height:1}
+.chk:hover{border-color:var(--ok)}
+.task.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.main{flex:1;min-width:0}
+.title{font-weight:600;word-break:break-word;cursor:text}
+.title input{width:100%}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.b{font-size:12px;border-radius:99px;padding:1px 9px;background:var(--soft);color:var(--muted);border:0;cursor:default}
+.b[data-act]{cursor:pointer}.b[data-act]:hover{filter:brightness(.95)}
+.b.prio-urgent{background:var(--urgent);color:#fff}
+.b.prio-low{background:color-mix(in srgb,var(--low) 16%,var(--card));color:var(--low)}
+.b.prio-normal{background:color-mix(in srgb,var(--normal) 16%,var(--card));color:var(--normal)}
+.b.spent{color:var(--ok);font-variant-numeric:tabular-nums}
+.b.spent.hot,.b.late,.b.over{background:var(--urgent);color:#fff}
+.b.spent.bad{color:var(--urgent);font-weight:700}
+.task.done.slow .chk{background:var(--yellow);border-color:var(--yellow);color:#5a4300}
+.b.soon{background:color-mix(in srgb,var(--warn) 30%,var(--card));color:var(--text)}
+.acts{display:flex;gap:4px;flex:none}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:8px;width:34px;height:34px;display:grid;place-items:center;padding:0}
+.ib:hover{background:var(--soft)}
+.ib.go{color:var(--ok)}
+.empty{color:var(--muted);text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:10px}
+details.card{margin-top:16px}
+summary{cursor:pointer;font-weight:600}
+.cat-row{display:grid;grid-template-columns:130px 1fr 150px;gap:8px;align-items:center;margin:8px 0;font-size:13.5px}
+.cat-row .bar{margin:0}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:0;width:min(640px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg{padding:18px;max-height:86vh;overflow:auto}
+.dlg h2{margin:0 0 4px;font-size:18px}.dlg h3{margin:18px 0 8px;font-size:15px}
+.muted{color:var(--muted)}
+.rrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form .full{grid-column:1/-1}
+.form label{font-size:12.5px;color:var(--muted);display:block;margin-bottom:2px}
+.form input,.form select,.form textarea{width:100%}
+textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+.task-detail-entry{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;margin-top:9px}
+.detail-toggle{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--soft);color:var(--text);padding:8px 12px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.detail-toggle:hover{background:color-mix(in srgb,var(--accent) 10%,var(--soft));border-color:var(--accent)}
+.detail-toggle::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s;flex:none}
+.detail-toggle[aria-expanded="true"]::before{transform:rotate(225deg) translate(-1px,-1px)}
+.task-detail{margin-top:6px;font-size:13px;color:var(--muted);white-space:pre-wrap}
+.task-detail-entry #newDetail{display:block;width:100%;box-sizing:border-box;min-height:132px;padding:11px 12px;line-height:1.45;border-radius:10px}
+.task-detail-entry #newDetail[hidden]{display:none}
+.progress-card{background:linear-gradient(135deg,color-mix(in srgb,var(--ok) 12%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line))}
+.progress-message{font-size:13px;color:var(--muted);margin-top:5px}
+.progress-emoji{font-size:19px;margin-right:5px}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days label{display:flex;align-items:center;gap:4px;color:var(--text);font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:.95}
+footer{color:var(--muted);font-size:12px;margin-top:26px;text-align:center}
+@media(max-width:560px){.cat-row{grid-template-columns:90px 1fr}.cat-row span:last-child{grid-column:1/-1}.nav .date{min-width:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📋 Meu Dia</h1>
+    <div class="nav">
+      <button class="btn" id="prev" title="Dia anterior">◀</button>
+      <div class="date" id="dlabel"></div>
+      <button class="btn" id="next" title="Próximo dia">▶</button>
+      <button class="btn" id="today">Hoje</button>
+      <button class="btn" id="bRot">🔁 Rotinas</button>
+      <button class="btn" id="bSnd" title="Ligar/desligar sons">🔊</button>
+      <button class="btn" id="bSet">⚙️</button>
+    </div>
+    <div class="pet lv0" id="mood" title="Seu mascote: perde vida a cada demanda atrasada"><div id="petArt"></div><div class="pinfo"><div id="moodT">Tudo em dia</div><div id="moodS"></div><div class="hp" id="hp"></div></div></div>
+  </header>
+  <div class="nbar" id="nbar" hidden></div>
+
+  <div class="add">
+    <div class="row">
+      <div class="fld"><label for="fType">Tipo de demanda</label><select id="fType" title="Tipo de demanda"><option value="demanda">⚡ Imprevisto</option><option value="planejada">📅 Planejada</option></select></div>
+      <div class="fld grow"><label for="q">Tarefa</label>
+        <div class="qwrap"><div id="qhl" aria-hidden="true"></div><input id="q" type="text" placeholder="Ex.: Separar material de instalação amanhã às 10:00" autocomplete="off"><button type="button" class="mic" id="mic" title="Falar a tarefa (tecla V)" aria-label="Falar a tarefa">🎤</button></div></div>
+      <div class="fld"><label for="fPrio">Nível de urgência</label><select id="fPrio" title="Nível de urgência"><option value="normal">🟢 Normal</option><option value="urgent">🔴 Urgente</option><option value="low">🔵 Baixa</option></select></div>
+      <div class="fld"><label for="fCat">Categoria</label><select id="fCat" title="Categoria"></select></div>
+      <div class="fld"><label for="fRem">Avisar antes</label><select id="fRem" title="Notificar antes do horário da tarefa"><option value="0">🔕 Sem aviso</option><option value="5">🔔 5 min</option><option value="10">🔔 10 min</option><option value="15">🔔 15 min</option><option value="30">🔔 30 min</option><option value="60">🔔 1 hora</option></select></div>
+      <div class="fld"><label>&nbsp;</label><button class="btn primary" id="bAdd">Adicionar</button></div>
+    </div>
+    <div class="task-detail-entry"><button type="button" class="detail-toggle" id="newDetailToggle" aria-expanded="false">Adicionar detalhamento (opcional)</button><textarea id="newDetail" class="task-detail" rows="6" placeholder="Inclua orientações, referências ou informações importantes sobre esta tarefa..." hidden></textarea></div>
+    <div id="parsed" class="parsed" aria-live="polite"></div>
+    <div class="hint">Atalhos reconhecidos ficam em <span class="sc">azul claro</span> ao digitar: <code>amanhã</code>, <code>sexta</code>, <code>dia 20</code>, <code>15/12</code>, <code>!</code> urgente · <code>#estoque</code> categoria<br>
+      Clique no ✕ do rótulo para ignorar um reconhecimento. Tecle <code>N</code> para ir ao campo ou <code>V</code> para falar.</div>
+  </div>
+
+  <div id="view"></div>
+  <footer>Dados salvos neste navegador. Faça backup de vez em quando em ⚙️ → Exportar.</footer>
+</div>
+
+<dialog id="dRot"><div class="dlg">
+  <h2>🔁 Rotinas diárias</h2>
+  <p class="muted">Tarefas fixas que aparecem sozinhas nos dias marcados. Você só marca como feita.</p>
+  <div id="rotList"></div>
+  <h3 id="rotFormTitle">Nova rotina</h3>
+  <form id="rotForm" class="form">
+    <div class="full"><label>Título</label><input id="rTitle" required></div>
+    <div class="full"><label>Detalhamento / informações adicionais</label><textarea id="rDetail" rows="2" placeholder="Orientações, checklist, observações..."></textarea></div>
+    <div><label>Categoria</label><select id="rCat"></select></div>
+    <div><label>Prioridade</label><select id="rPrio"><option value="normal">🟢 Normal</option><option value="urgent">🔴 Urgente</option><option value="low">🔵 Baixa</option></select></div>
+    <div><label>Duração estimada (ex.: 30, 1h30)</label><input id="rEst" placeholder="30"></div>
+    <div><label>Horário (opcional)</label><input id="rTime" type="time"></div>
+    <div><label>Avisar antes do horário</label><select id="rRemind"><option value="0">Sem aviso</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></div>
+    <div class="full"><label>Dias da semana</label><div class="days" id="rDays"></div></div>
+    <div class="full" style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn" id="rCancel" hidden>Cancelar edição</button>
+      <button class="btn primary">Salvar rotina</button>
+    </div>
+  </form>
+  <div style="text-align:right;margin-top:14px"><button class="btn" data-close>Fechar</button></div>
+</div></dialog>
+
+<dialog id="dSet"><div class="dlg">
+  <h2>⚙️ Configurações e backup</h2>
+  <div class="form" style="margin-top:10px">
+    <div><label>Jornada de trabalho (horas/dia)</label><input id="sWork" type="number" min="1" max="16" step="0.5"></div>
+  </div>
+  <h3>Aparência</h3>
+  <div class="setrow"><label for="sTheme">Tema</label><select id="sTheme"><option value="dark">🌙 Escuro</option><option value="light">☀️ Claro (tons quentes)</option></select></div>
+  <h3>Categorias</h3><div id="catManage"></div>
+  <div class="setrow"><input id="newCatName" placeholder="Nova categoria" style="flex:1;min-width:150px"><input id="newCatColor" type="color" value="#8a93a6" title="Cor" style="width:48px;padding:3px"><button type="button" class="btn sm" id="bCatAdd">Adicionar categoria</button></div>
+  <h3>Notificações e sons</h3>
+  <div class="setrow"><label><input type="checkbox" id="sSound"> Tocar sons</label>
+    <label>Volume <input type="range" id="sVol" min="0" max="1" step="0.1" style="width:130px;padding:0"></label></div>
+  <div class="setrow"><label>Aviso padrão antes da tarefa
+    <select id="sRemind"><option value="0">Sem aviso</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></label></div>
+  <div class="setrow"><label><input type="checkbox" id="sSys"> Notificações do sistema (aparecem mesmo com o navegador minimizado)</label>
+    <button type="button" class="btn sm" id="bTestSys">🔔 Testar notificação</button></div>
+  <div class="setrow"><button type="button" class="btn sm" id="bMicDiag">🎤 Testar / escolher microfone</button></div>
+  <div class="setrow muted" style="font-size:12.5px">Testar sons:
+    <button type="button" class="btn sm" data-snd="remind">🔔 Aviso</button><button type="button" class="btn sm" data-snd="late">⏰ Atraso</button><button type="button" class="btn sm" data-snd="over">⚠ Estourou</button><button type="button" class="btn sm" data-snd="done">✓ Concluída</button><button type="button" class="btn sm" data-snd="win">🏆 Vitória</button></div>
+  <h3>Backup</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="bExp">⬇ Exportar dados</button>
+    <button class="btn" id="bImp">⬆ Importar dados</button>
+    <button class="btn" id="bClr" style="color:var(--urgent)">Apagar tudo</button>
+    <input type="file" id="fImp" accept=".json,application/json" hidden>
+  </div>
+  <div style="text-align:right;margin-top:16px"><button class="btn primary" id="sSave">Salvar</button> <button class="btn" data-close>Fechar</button></div>
+</div></dialog>
+
+<dialog id="dMic"><div class="dlg">
+  <h2>🎤 Microfone</h2>
+  <div id="micMsg" style="margin:6px 0 10px"></div>
+  <div class="setrow"><label>Microfone <select id="micSel" style="min-width:230px;max-width:100%"></select></label><button type="button" class="btn" id="micTest">▶ Testar</button></div>
+  <div class="bar" style="height:12px"><i id="micLvl" style="width:0;background:var(--accent)"></i></div>
+  <div id="micInfo" class="muted" style="font-size:12.5px;margin-top:6px"></div>
+  <h3>Se não funcionar</h3>
+  <ul class="tips">
+    <li><b>Windows:</b> Configurações → Privacidade e segurança → Microfone → ative "Permitir que aplicativos de desktop acessem o microfone" e confira o dispositivo de entrada em Sistema → Som.</li>
+    <li><b>macOS:</b> Ajustes do Sistema → Privacidade e Segurança → Microfone → marque o seu navegador.</li>
+    <li><b>Linux:</b> confira a entrada de áudio padrão (pavucontrol ou Configurações → Som).</li>
+    <li><b>Navegador:</b> clique no cadeado ao lado do endereço → Microfone → Permitir. Feche outros programas que usem o microfone (Zoom, Teams, Meet).</li>
+    <li><b>Ditado do sistema (funciona em qualquer navegador):</b> clique no campo da tarefa e use <b>⊞ + H</b> (Windows), <b>Fn duas vezes</b> (macOS) ou o 🎤 do teclado do celular.</li>
+  </ul>
+  <div style="text-align:right;margin-top:14px"><button class="btn" data-close>Fechar</button></div>
+</div></dialog>
+<dialog id="dHelp"><div class="dlg">
+  <h2>🔔 Notificações do sistema</h2>
+  <div id="helpBody"></div>
+  <div style="text-align:right;margin-top:14px"><button class="btn" data-close>Fechar</button></div>
+</div></dialog>
+<div class="toast" id="toast"></div>
+<div id="nt" aria-live="assertive"></div>
+
+<script>
+const KEY='meudia.v1';
+const DEFAULT_CATS={estoque:{n:'Estoque',c:'#8e5be8'},operacao:{n:'Operação',c:'#e07a1f'},equipe:{n:'Equipe',c:'#d6409f'},compras:{n:'Compras/Fornecedores',c:'#b58a00'},reuniao:{n:'Reunião',c:'#8a5a3c'},outros:{n:'Outros',c:'#8a93a6'}};
+let CATS=Object.assign({},DEFAULT_CATS);
+const PRIO={urgent:'Urgente',normal:'Normal',low:'Baixa'};
+const NEXTPRIO={normal:'urgent',urgent:'low',low:'normal'};
+const DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const pad=n=>String(n).padStart(2,'0');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey=()=>dkey(new Date());
+function parseKey(k){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}
+function shift(k,n){const d=parseKey(k);d.setDate(d.getDate()+n);return dkey(d)}
+function fmtMin(m){m=Math.round(m);if(m<60)return m+'min';return Math.floor(m/60)+'h'+(m%60?pad(m%60):'')}
+function fmtClock(s){s=Math.max(0,s|0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+pad(m)+':'+pad(x)}
+function parseDur(str){
+  str=String(str||'').trim().toLowerCase();if(!str)return 0;
+  let m=str.match(/^(\d+)\s*h\s*(\d{1,2})?\s*(?:m|min)?$/);if(m)return (+m[1])*60+(+(m[2]||0));
+  m=str.match(/^(\d+)\s*(?:m|min)?$/);if(m)return +m[1];
+  return 0;
+}
+
+/* ---------- Estado ---------- */
+const DEFSET={work:480,remind:10,sound:true,vol:.7,sys:true,micId:'',nbarOff:false,theme:'dark',cats:null};
+function normS(x){x.settings=Object.assign({},DEFSET,x.settings||{});CATS=Object.assign({},DEFAULT_CATS,x.settings.cats||{});if(!x.settings.v2){x.settings.sys=true;x.settings.v2=1}return x}
+let S=load();
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days)return normS(Object.assign({routines:[],settings:{}},s))}catch(e){}
+  return normS({routines:[],days:{},settings:{}});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar neste navegador')}}
+let cur=todayKey();
+
+function mk(o){return Object.assign({id:uid(),title:'',prio:'normal',cat:'outros',est:0,time:'',remind:0,n:{},type:'planejada',done:false,doneAt:null,spent:0,runningSince:null,order:Date.now()+Math.random(),createdAt:Date.now()},o)}
+function day(k){
+  if(!S.days[k])S.days[k]={tasks:[],generated:false};
+  ensureRoutines(k);return S.days[k];
+}
+function ensureRoutines(k){
+  const D=S.days[k];if(D.generated||k<todayKey())return;
+  D.generated=true;const wd=parseKey(k).getDay();
+  S.routines.forEach(r=>{
+    if(r.days.includes(wd)&&!D.tasks.some(t=>t.routineId===r.id))
+      D.tasks.push(mk({title:r.title,detail:r.detail||'',cat:r.cat,est:r.est,time:r.time,remind:r.remind||0,prio:r.prio||'normal',type:'rotina',routineId:r.id,order:(r.time?+r.time.replace(':',''):9999)}));
+  });
+  save();
+}
+
+/* ---------- Cronômetro ---------- */
+function stopT(t){if(t.runningSince){t.spent+=Math.round((Date.now()-t.runningSince)/1000);t.runningSince=null}}
+function stopAll(){for(const k in S.days)S.days[k].tasks.forEach(stopT)}
+const elapsed=t=>t.spent+(t.runningSince?Math.floor((Date.now()-t.runningSince)/1000):0);
+function findTask(id){for(const k in S.days){const t=S.days[k].tasks.find(x=>x.id===id);if(t)return {t,D:S.days[k],k}}return null}
+function runningTask(){for(const k in S.days){const t=S.days[k].tasks.find(x=>x.runningSince);if(t)return t}return null}
+
+/* ---------- Ordenação ---------- */
+function sorted(tasks){
+  const w={urgent:0,normal:1,low:2};
+  return tasks.filter(t=>!t.done).sort((a,b)=>
+    ((b.runningSince?1:0)-(a.runningSince?1:0))||(w[a.prio]-w[b.prio])||((a.time||'99:99').localeCompare(b.time||'99:99'))||(a.order-b.order));
+}
+
+/* ---------- Entrada rápida ---------- */
+const fold=s=>s.split('').map(c=>c.normalize('NFD')[0]).join('').toLowerCase();
+const WDAY={domingo:0,segunda:1,terca:2,quarta:3,quinta:4,sexta:5,sabado:6};
+const MONTHS={janeiro:0,fevereiro:1,marco:2,abril:3,maio:4,junho:5,julho:6,agosto:7,setembro:8,outubro:9,novembro:10,dezembro:11};
+function parseQuick(txt,ig){
+  ig=ig||{};
+  let o=txt,f=fold(o);
+  const spans=[];let prio=null,est=0,time='',cat=null,date='',remind=null;
+  // marca o trecho como atalho e o apaga (trocando por espaços, para manter as posições)
+  const take=m=>{
+    const t=m[0],lead=t.length-t.replace(/^\s+/,'').length,trail=t.length-t.replace(/\s+$/,'').length;
+    spans.push([m.index+lead,m.index+t.length-trail]);
+    const b=m.index+t.length,blank=' '.repeat(t.length);
+    o=o.slice(0,m.index)+blank+o.slice(b);f=f.slice(0,m.index)+blank+f.slice(b);
+  };
+  let m=f.match(/^\s*!{1,2}\s*/);if(m){prio='urgent';take(m)}
+
+  // aviso antes: "avisar 10 min antes", "me lembre 1h antes"
+  m=f.match(/(?:^|\s)(?:me\s+)?(?:avisar|avise|lembrar|lembre|alertar|alerte|notificar|notifique)(?:\s+me)?\s*(?:com\s+)?(\d{1,3})\s*(minutos?|min|m|horas?|h)\s+antes(?=\s|$|[.,;!?])/);
+  if(m){remind=Math.min(720,(+m[1])*(m[2][0]==='h'?60:1));take(m)}
+
+  // horário
+  if(!ig.time){
+    const hm=(h,mi,per)=>{h=+h;mi=+(mi||0);if(per==='tarde'||per==='noite'){if(h<12)h+=12}if(h>23||mi>59)return null;return pad(h)+':'+pad(mi)};
+    const tryRe=(re,fn)=>{for(const mm of f.matchAll(re)){const r=fn(mm);if(r){time=r;take(mm);return true}}return false};
+    tryRe(/(?:^|\s)(?:as|@)\s*(\d{1,2})(?::(\d{2})|h(\d{2})?)?(?:\s*(?:hs?|horas?))?(?:\s+da\s+(manha|tarde|noite))?(?=\s|$|[.,;!?])/g,mm=>{
+      const seg=o.slice(mm.index,mm.index+mm[0].length).toLowerCase();
+      const explicit=/[:h]|\bda\b/.test(mm[0])||mm[0].includes('@')||seg.includes('à');
+      return explicit?hm(mm[1],mm[2]||mm[3],mm[4]):null;
+    })
+    ||tryRe(/(?:^|\s)(\d{1,2}):(\d{2})(?:\s+da\s+(manha|tarde|noite))?(?=\s|$|[.,;!?])/g,mm=>hm(mm[1],mm[2],mm[3]))
+    ||tryRe(/(?:^|\s)meio[\s-]?dia(?=\s|$|[.,;!?])/g,()=>'12:00');
+  }
+
+  // data
+  if(!ig.date){
+    const base=parseKey(todayKey());
+    const off=n=>{const d=new Date(base);d.setDate(d.getDate()+n);return d};
+    const pats=[
+      [/(?:^|\s)depois de amanha(?=\s|$|[.,;!?])/,()=>off(2)],
+      [/(?:^|\s)amanha(?=\s|$|[.,;!?])/,()=>off(1)],
+      [/(?:^|\s)hoje(?=\s|$|[.,;!?])/,()=>off(0)],
+      [/(?:^|\s)(?:em|daqui a)\s+(\d{1,3})\s+dias?(?=\s|$|[.,;!?])/,x=>off(+x[1])],
+      [/(?:^|\s)(?:semana que vem|proxima semana)(?=\s|$|[.,;!?])/,()=>off(((1-base.getDay()+7)%7)||7)],
+      [/(?:^|\s)(?:no\s+)?(?:dia\s+)?(\d{1,2})\s+de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?:\s+de\s+(\d{4}))?(?=\s|$|[.,;!?])/,x=>{
+        const dd=+x[1],mo=MONTHS[x[2]];if(dd<1||dd>31)return null;
+        const y0=x[3]?+x[3]:base.getFullYear();let d=new Date(y0,mo,dd);if(d.getMonth()!==mo)return null;
+        if(!x[3]&&d<base)d=new Date(y0+1,mo,dd);return d}],
+      [/(?:^|\s)(?:(?:no\s+)?dia\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s|$|[.,;!?])/,x=>{
+        const dd=+x[1],mo=+x[2];if(dd<1||dd>31||mo<1||mo>12)return null;
+        const y0=x[3]?(x[3].length===2?2000+ +x[3]:+x[3]):base.getFullYear();
+        let d=new Date(y0,mo-1,dd);if(d.getMonth()!==mo-1)return null;
+        if(!x[3]&&d<base)d=new Date(y0+1,mo-1,dd);return d}],
+      [/(?:^|\s)(?:(?:na|no|nesta|neste|esta|este|proxima|proximo)\s+)?(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?:-feira)?(?=\s|$|[.,;!?])/,x=>off(((WDAY[x[1]]-base.getDay()+7)%7)||7)],
+      [/(?:^|\s)(?:no\s+)?dia\s+(\d{1,2})(?=\s|$|[.,;!?])/,x=>{
+        const dd=+x[1];if(dd<1||dd>31)return null;
+        const y=base.getFullYear(),mo=base.getMonth();
+        let d=new Date(y,mo,dd);if(d<base)d=new Date(y,mo+1,dd);
+        return d.getDate()===dd?d:null}]
+    ];
+    for(const [re,fn] of pats){const x=f.match(re);if(x){const d=fn(x);if(d){date=dkey(d);take(x);break}}}
+  }
+
+  // categoria e duração
+  m=o.match(/(^|\s)#(\p{L}+)(?=\s|$)/u);
+  if(m){const n=norm(m[2]);const k=Object.keys(CATS).find(k=>k.startsWith(n)||norm(CATS[k].n).startsWith(n));if(k){cat=k;take(m)}}
+  m=o.match(/(^|\s)(?:(\d+)h(?:(\d{1,2})(?:m|min)?)?|(\d+)\s?(?:m|min))(?=\s|$)/i);
+  if(m){est=(+(m[2]||0))*60+(+(m[3]||0))+(+(m[4]||0));take(m)}
+
+  // palavras soltas no fim ("para amanhã", "de hoje") também saem do título
+  if(date||time){
+    let r;
+    while((r=/(\s+)(para|pra|em|no|na|ate|até|de|do|da|as|às|a|o|e|dia)(\s*)$/i.exec(o))){
+      const a=r.index+r[1].length,b=a+r[2].length;
+      spans.push([a,b]);o=o.slice(0,a)+' '.repeat(b-a)+o.slice(b);
+    }
+  }
+  return {title:o.replace(/\s+/g,' ').trim(),prio,est,time,cat,date,remind,spans};
+}
+function relLabel(k){
+  const t=todayKey(),dt=parseKey(k).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','');
+  return k===t?'hoje · '+dt:k===shift(t,1)?'amanhã · '+dt:dt;
+}
+let ig={date:false,time:false};
+function syncHL(){$('#qhl').scrollLeft=$('#q').scrollLeft}
+function renderPreview(){
+  const q=$('#q'),box=$('#parsed'),raw=q.value;
+  if(!raw.trim()){ig={date:false,time:false};box.innerHTML='';$('#qhl').innerHTML=esc(raw);return}
+  const p=parseQuick(raw,ig),full=parseQuick(raw),ch=[];
+  let html='',pos=0;
+  p.spans.slice().sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{if(a<pos)return;html+=esc(raw.slice(pos,a))+'<mark>'+esc(raw.slice(a,b))+'</mark>';pos=b});
+  $('#qhl').innerHTML=html+esc(raw.slice(pos));
+  syncHL();requestAnimationFrame(syncHL);
+  if(p.prio==='urgent')ch.push({t:'🔴 Urgente'});
+  if(p.cat)ch.push({t:'🏷 '+CATS[p.cat].n});
+  if(p.est)ch.push({t:'⏱ '+fmtMin(p.est)});
+  if(p.date)ch.push({t:'📅 '+relLabel(p.date),k:'date'});else if(ig.date&&full.date)ch.push({t:'📅 '+relLabel(full.date),k:'date',off:1});
+  if(p.time)ch.push({t:'🕑 '+p.time,k:'time'});else if(ig.time&&full.time)ch.push({t:'🕑 '+full.time,k:'time',off:1});
+  const rm=p.remind!=null?p.remind:+$('#fRem').value;
+  if(rm>0&&(p.time||p.remind!=null))ch.push({t:'🔔 avisar '+fmtMin(rm)+' antes'+(p.time?'':' (falta o horário)')});
+  box.innerHTML=ch.map(c=>`<span class="pv${c.off?' off':''}">${esc(c.t)}${c.k?`<button type="button" data-ig="${c.k}" title="${c.off?'Reativar':'Ignorar'} este reconhecimento">${c.off?'↺':'✕'}</button>`:''}</span>`).join('');
+}
+['keyup','click','mouseup','focus','scroll','select'].forEach(ev=>$('#q').addEventListener(ev,syncHL));
+$('#q').addEventListener('input',renderPreview);
+$('#parsed').addEventListener('click',e=>{const b=e.target.closest('[data-ig]');if(!b)return;ig[b.dataset.ig]=!ig[b.dataset.ig];renderPreview();$('#q').focus()});
+
+function addTask(){
+  const inp=$('#q'),raw=inp.value.trim();if(!raw)return;
+  if(listening&&rec)try{rec.stop()}catch(e){}
+  const p=parseQuick(raw,ig);if(!p.title){toast('Escreva o título da tarefa');return}
+  const target=p.date||cur,future=target>todayKey();
+  const t=mk({title:p.title,detail:$('#newDetail').value.trim(),prio:p.prio||$('#fPrio').value,cat:p.cat||$('#fCat').value,est:p.est,time:p.time,remind:p.remind!=null?p.remind:+$('#fRem').value,type:future?'planejada':$('#fType').value});
+  day(target).tasks.push(t);save();
+  inp.value='';$('#newDetail').value='';$('#newDetail').hidden=true;$('#newDetailToggle').textContent='Adicionar detalhamento (opcional)';$('#newDetailToggle').setAttribute('aria-expanded','false');ig={date:false,time:false};$('#fPrio').value='normal';
+  if(t.remind>0&&t.time&&S.settings.sys&&notifState()==='default')askNotif();
+  render();renderPreview();inp.focus();
+  let msg=t.prio==='urgent'?'🔴 Urgente adicionada':'Tarefa adicionada';
+  if(p.date&&target!==cur)msg+=' para '+relLabel(target);
+  if(p.time)msg+=' às '+p.time;
+  toast(msg);
+}
+
+/* ---------- Render ---------- */
+/* ---------- Relógio e atrasos ---------- */
+function hmToMin(s){const m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?(+m[1])*60+(+m[2]):null}
+function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+function stat(t,k){
+  const r={late:0,soonIn:null,over:0,prev:false};
+  if(t.done)return r;
+  const tk=todayKey(),started=t.spent>0||!!t.runningSince;
+  if(k<tk)r.prev=true;
+  else if(k===tk&&!started&&t.time){
+    const d=nowMin()-hmToMin(t.time);
+    if(d>0)r.late=d;else if(d>=-15)r.soonIn=-d;
+  }
+  if(started&&t.est){const ov=elapsed(t)-t.est*60;if(ov>0)r.over=ov}
+  return r;
+}
+function alerts(){
+  const tk=todayKey(),from=shift(tk,-7),out=[];
+  day(tk);
+  for(const k in S.days){
+    if(k>tk||k<from)continue;
+    S.days[k].tasks.forEach(t=>{const st=stat(t,k);if(st.late||st.over||st.prev)out.push({t,k,st})});
+  }
+  const w=x=>x.st.over?0:x.st.late?1:2;
+  return out.sort((a,b)=>w(a)-w(b)||(a.k<b.k?-1:a.k>b.k?1:0)||(b.st.late-a.st.late));
+}
+function alertSig(){
+  const tk=todayKey(),from=shift(tk,-7),p=[];
+  for(const k in S.days){
+    if(k>tk||k<from)continue;
+    S.days[k].tasks.forEach(t=>{const st=stat(t,k);
+      if(st.late||st.over||st.prev||st.soonIn!==null)p.push(t.id+(st.late?'L'+st.late:'')+(st.over?'O':'')+(st.prev?'P':'')+(st.soonIn!==null?'S'+st.soonIn:''))});
+  }
+  return p.sort().join('|');
+}
+/* ---------- Sons (gerados no navegador, sem arquivos) ---------- */
+let AC=null;
+function ac(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+  if(AC.state==='suspended')AC.resume().catch(()=>{});
+  return AC;
+}
+function tone(f,t0,dur,type,vol){
+  const c=ac();if(!c)return;
+  const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime((vol||.25)*S.settings.vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);
+}
+const SND={
+  remind:()=>{tone(784,0,.2,'sine',.3);tone(1047,.17,.38,'sine',.3)},
+  late:()=>{[0,.22,.44].forEach(d=>tone(880,d,.14,'square',.16))},
+  over:()=>{[740,622,523,415].forEach((f,i)=>tone(f,i*.2,.22,'sawtooth',.16))},
+  done:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.14,'triangle',.3))},
+  win:()=>{[[523,0,.12],[523,.13,.12],[523,.26,.12],[659,.4,.2],[784,.62,.12],[659,.76,.12],[784,.9,.12],[1047,1.05,.6]].forEach(([f,t,d])=>{tone(f,t,d,'square',.12);tone(f,t,d,'triangle',.25)})},
+  on:()=>{tone(660,0,.08,'sine',.25);tone(990,.07,.1,'sine',.25)},
+  off:()=>{tone(990,0,.08,'sine',.2);tone(660,.07,.1,'sine',.2)}
+};
+function play(n,force){if(!force&&!S.settings.sound)return;try{SND[n]&&SND[n]()}catch(e){}}
+function updSnd(){const b=$('#bSnd');b.textContent=S.settings.sound?'🔊':'🔇';b.title=S.settings.sound?'Sons ligados (clique para desligar)':'Sons desligados (clique para ligar)'}
+$('#bSnd').onclick=()=>{S.settings.sound=!S.settings.sound;save();updSnd();if(S.settings.sound)play('on')};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(S.settings.sound)ac()},{passive:true}));
+
+/* ---------- Notificações (visuais + sonoras) ---------- */
+// cada aviso dispara uma única vez por tarefa (marcas em t.n: r=aviso antes, l=atraso, o=tempo estourado)
+function checkNotifs(){
+  const tk=todayKey(),nowMs=Date.now(),ev=[];
+  day(tk);
+  [tk,shift(tk,1)].forEach(k=>{
+    const D=S.days[k];if(!D)return;
+    D.tasks.forEach(t=>{
+      if(t.done)return;
+      const n=t.n||(t.n={}),started=t.spent>0||!!t.runningSince,tm=hmToMin(t.time);
+      if(tm===null||started)return;
+      const until=parseKey(k).getTime()+tm*60000-nowMs;
+      if(until>0&&t.remind>0&&until<=t.remind*60000&&!n.r){n.r=1;ev.push({kind:'remind',t,k,until})}
+      else if(until<=0&&k===tk&&!n.l){n.l=1;n.r=1;ev.push({kind:'late',t,k,late:-until})}
+    });
+  });
+  const r=runningTask();
+  if(r&&r.est){
+    const n=r.n||(r.n={}),ov=elapsed(r)-r.est*60,f=findTask(r.id);
+    if(ov>0&&!n.o){n.o=1;ev.push({kind:'over',t:r,k:f?f.k:tk,over:ov})}
+  }
+  if(ev.length){save();notify(ev)}
+}
+function notify(ev){
+  const by={over:[],late:[],remind:[]};ev.forEach(e=>by[e.kind].push(e));
+  ['over','late','remind'].forEach(kind=>{
+    const L=by[kind];if(!L.length)return;
+    if(L.length>3)pushCard(kind,L);else L.forEach(e=>pushCard(kind,[e]));
+  });
+  play(by.over.length?'over':by.late.length?'late':'remind');
+}
+function notifState(){return ('Notification' in window)?Notification.permission:'unsupported'}
+let notifRegistration=null;
+async function registerNotifWorker(){
+  if(!('serviceWorker' in navigator)||location.protocol==='file:')return null;
+  try{
+    notifRegistration=await navigator.serviceWorker.register('./sw.js');
+    await navigator.serviceWorker.ready;
+    return notifRegistration;
+  }catch(e){return null}
+}
+function sysNote(title,body,tag,urgent,day){
+  if(!S.settings.sys||notifState()!=='granted')return;
+  const opts={body,tag:tag||undefined,requireInteraction:!!urgent,silent:true,data:{day:day||null}};
+  const fallback=()=>{
+    try{
+      const n=new Notification(title,opts);
+      n.onclick=()=>{try{window.focus()}catch(e){}if(day)go(day);n.close()};
+    }catch(e){}
+  };
+  if(notifRegistration){
+    notifRegistration.showNotification(title,opts).catch(fallback);
+  }else{
+    registerNotifWorker().then(reg=>{if(reg)reg.showNotification(title,opts).catch(fallback);else fallback()});
+  }
+}
+function askNotif(cb){
+  if(!('Notification' in window)){updNbar();cb&&cb('unsupported');return}
+  let done=false;const fin=p=>{if(done)return;done=true;updNbar();cb&&cb(p||notifState())};
+  try{const r=Notification.requestPermission(fin);if(r&&r.then)r.then(fin,()=>fin('denied'))}catch(e){fin('denied')}
+}
+function updNbar(){
+  const el=$('#nbar'),st=notifState();
+  if(!S.settings.sys||st==='granted'||S.settings.nbarOff){el.hidden=true;return}
+  let h;
+  if(st==='default')h='🔔 <b>Ative as notificações do sistema</b> para ser avisado mesmo com o navegador minimizado. <button class="btn sm primary" data-nb="ask">Ativar agora</button>';
+  else if(st==='unsupported')h='ℹ️ Este navegador não oferece notificações do sistema. Os avisos continuam na tela, com som.';
+  else h=(location.protocol==='file:'?'🔕 O navegador bloqueia notificações do sistema em arquivos abertos do disco.':'🔕 As notificações estão bloqueadas para este endereço.')+' <button class="btn sm primary" data-nb="help">Como resolver</button>';
+  el.innerHTML=h+' <button class="btn sm" data-nb="hide" title="Não mostrar mais">✕</button>';el.hidden=false;
+}
+function openHelp(){
+  const file=location.protocol==='file:';
+  $('#helpBody').innerHTML=(file?`<p>Chrome, Edge e Brave <b>não permitem notificações do sistema em páginas abertas direto do disco</b> (o endereço começa com <code>file://</code>). A solução é abrir o Meu Dia por um atalho local, que usa o endereço <code>http://localhost:8123</code>:</p>
+    <ol class="tips"><li>Coloque o arquivo de atalho (<b>Iniciar-Meu-Dia.bat</b> no Windows, <b>Iniciar-Meu-Dia.command</b> no Mac ou <b>iniciar-meu-dia.sh</b> no Linux) na mesma pasta do <b>Meu-Dia.html</b>.</li>
+    <li>Dê dois cliques nele. O navegador abre o app e a janela do atalho deve ficar aberta.</li>
+    <li>Clique em <b>Ativar agora</b> e escolha <b>Permitir</b>.</li>
+    <li><b>Suas tarefas:</b> os dados ficam separados por endereço. No arquivo antigo use ⚙️ → Exportar dados, e no novo ⚙️ → Importar dados.</li></ol>`
+   :`<p>As notificações estão bloqueadas para este endereço. Para liberar:</p>
+    <ul class="tips"><li>Clique no <b>cadeado</b> (ou ícone de ajustes) ao lado do endereço → <b>Notificações</b> → <b>Permitir</b>, e recarregue a página.</li>
+    <li><b>Windows:</b> desative o "Assistente de foco / Não perturbe" e confira em Configurações → Sistema → Notificações se o navegador está ativado.</li>
+    <li><b>macOS:</b> Ajustes do Sistema → Notificações → seu navegador → Permitir notificações (e desative "Foco / Não perturbe").</li></ul>`);
+  const d=$('#dHelp');if(!d.open)d.showModal();
+}
+$('#nbar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-nb]');if(!b)return;
+  const a=b.dataset.nb;
+  if(a==='ask')askNotif(p=>{if(p==='granted'){toast('✅ Notificações do sistema ativadas');sysNote('Meu Dia','Notificações do sistema ativadas ✓','teste',false)}else if(p==='denied')openHelp()});
+  else if(a==='help')openHelp();
+  else if(a==='hide'){S.settings.nbarOff=true;save();updNbar()}
+});
+function testSys(){
+  const go2=()=>{sysNote('Meu Dia','🔔 Teste: as notificações do sistema estão funcionando.','teste',false);toast('Notificação de teste enviada')};
+  const st=notifState();
+  if(st==='granted')go2();
+  else if(st==='default')askNotif(p=>{if(p==='granted')go2();else openHelp()});
+  else if(st==='unsupported')toast('Este navegador não oferece notificações do sistema.');
+  else openHelp();
+}
+function pushCard(kind,L){
+  const one=L.length===1,e=L[0],t=e.t;
+  let title,sub,acts;
+  if(one){
+    if(kind==='remind'){const m=Math.max(1,Math.ceil(e.until/60000));title='🔔 Começa em '+m+' min';sub=`${t.title} · previsto às ${t.time}`;acts=[['▶ Iniciar agora','start']]}
+    else if(kind==='late'){title='⏰ Tarefa atrasada';sub=`${t.title} · previsto ${t.time} · ${fmtMin(Math.max(1,Math.round(e.late/60000)))} de atraso`;acts=[['▶ Iniciar','start']]}
+    else{title='⚠ Tempo estourado';sub=`${t.title} · estimado ${fmtMin(t.est)}`;acts=[['+10 min','more'],['✓ Concluir','done']]}
+  }else{
+    const names=L.map(x=>x.t.title);
+    title=kind==='remind'?`🔔 ${L.length} tarefas começam em breve`:kind==='late'?`⏰ ${L.length} tarefas atrasadas`:`⚠ ${L.length} tarefas acima do previsto`;
+    sub=names.slice(0,3).join(' · ')+(names.length>3?' …':'');acts=[['Ver','view']];
+  }
+  const key=kind+'-'+(one?t.id:'resumo'),box=$('#nt');
+  const old=box.querySelector(`[data-key="${key}"]`);if(old)old.remove();
+  const el=document.createElement('div');el.className='nc k-'+kind;el.dataset.key=key;
+  el.innerHTML=`<button class="x" data-na="close" aria-label="Fechar">✕</button><div class="nt">${esc(title)}</div><div class="ns">${esc(sub)}</div><div class="na">${acts.map(a=>`<button class="btn sm" data-na="${a[1]}" data-id="${t.id}" data-day="${e.k}">${a[0]}</button>`).join('')}<button class="btn sm" data-na="close">Fechar</button></div>`;
+  box.appendChild(el);
+  while(box.children.length>5)box.firstChild.remove();
+  sysNote(title,sub,key,kind!=='remind',e.k);
+}
+$('#nt').addEventListener('click',e=>{
+  const b=e.target.closest('[data-na]');if(!b)return;
+  const card=b.closest('.nc'),act=b.dataset.na,f=b.dataset.id?findTask(b.dataset.id):null;
+  card.remove();
+  if(act==='close')return;
+  if(act==='view'){go(b.dataset.day);return}
+  if(!f)return;
+  const t=f.t;
+  if(act==='start'){stopAll();t.runningSince=Date.now();save();f.k===cur?render():go(f.k)}
+  else if(act==='more'){t.est=(t.est||0)+10;t.n=t.n||{};t.n.o=0;save();render()}
+  else if(act==='done'){stopT(t);t.done=true;t.doneAt=Date.now();save();const before=partyUntil;render();if(partyUntil===before)play('done')}
+});
+
+/* ---------- Entrada por voz ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false;
+function voiceNorm(txt){
+  let t=' '+txt.trim()+' ',urg=false;
+  t=t.replace(/\b(\d+)\s*minutos?\b/gi,'$1m').replace(/\bmeia hora\b/gi,'30m');
+  t=t.replace(/\b(?:com\s+)?(?:prioridade\s+)?urgente\b/gi,()=>{urg=true;return ' '});
+  t=t.replace(/\bcategoria\s+(\p{L}+)/giu,'#$1').replace(/\s+/g,' ').trim();
+  if(urg)t='! '+t;
+  return t.replace(/^(!\s*)?(\S)/,(a,b,c)=>(b||'')+c.toUpperCase());
+}
+function stopUI(){listening=false;$('#mic').classList.remove('on');$('.qwrap').classList.remove('listen');$('#q').placeholder='Ex.: Separar material de instalação amanhã às 10:00'}
+function micErrText(e){
+  const n=(e&&e.name)||'';
+  if(n==='NotFoundError'||n==='DevicesNotFoundError')return 'O navegador não detectou nenhum microfone neste computador.';
+  if(n==='NotAllowedError'||n==='SecurityError'||n==='PermissionDeniedError')return 'O acesso ao microfone foi bloqueado (pelo navegador ou pelo sistema).';
+  if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')return 'Não foi possível abrir o microfone: outro programa pode estar usando, ou ele está desativado no sistema.';
+  if(n==='OverconstrainedError')return 'O microfone escolhido não está mais disponível. Escolha outro abaixo.';
+  return 'Não consegui acessar o microfone ('+(n||'erro desconhecido')+').';
+}
+let voiceTrack=null;
+function freeTrack(){if(voiceTrack){try{voiceTrack.stop()}catch(e){}voiceTrack=null}}
+async function toggleVoice(){
+  if(listening){try{rec.stop()}catch(e){}return}
+  if(!SR){openMicDiag('Este navegador não tem reconhecimento de voz embutido (é o caso do Firefox). Use o Chrome, o Edge ou o Safari, ou o ditado do sistema descrito abaixo.');return}
+  // testa o microfone antes: o erro fica específico e o navegador já pede a permissão
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+    try{
+      const id=S.settings.micId;let st;
+      try{st=await navigator.mediaDevices.getUserMedia({audio:id?{deviceId:{exact:id}}:true})}
+      catch(e){if(id&&e.name==='OverconstrainedError'){S.settings.micId='';save();st=await navigator.mediaDevices.getUserMedia({audio:true})}else throw e}
+      voiceTrack=st.getAudioTracks()[0]||null;
+      if(!id)freeTrack();   // sem microfone escolhido: usa o padrão do sistema
+    }catch(e){openMicDiag(micErrText(e));return}
+  }
+  startRec();
+}
+function startRec(){
+  const q=$('#q'),base=q.value.trim();
+  rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{listening=true;$('#mic').classList.add('on');$('.qwrap').classList.add('listen');q.placeholder='Ouvindo… fale a tarefa';play('on')};
+  rec.onresult=ev=>{
+    let txt='';for(const r of ev.results)txt+=r[0].transcript;
+    const v=voiceNorm(txt);q.value=base&&v?base+' '+v:(base||v);renderPreview();
+  };
+  rec.onerror=ev=>{
+    const e=ev.error;
+    if(e==='audio-capture')openMicDiag('O reconhecimento de voz não conseguiu capturar o áudio. Escolha o microfone certo abaixo e teste.');
+    else if(e==='not-allowed'||e==='service-not-allowed')openMicDiag('O navegador não liberou o microfone para o reconhecimento de voz. Permita o acesso e tente de novo.');
+    else if(e==='network')toast('A voz precisa de internet (o navegador envia o áudio para transcrição).');
+    else if(e==='no-speech')toast('Não ouvi nada. Tente de novo.');
+    else if(e!=='aborted')toast('Não consegui ouvir ('+e+')');
+  };
+  rec.onend=()=>{const was=listening;stopUI();freeTrack();if(was)play('off');q.focus();renderPreview()};
+  try{rec.start(voiceTrack||undefined)}catch(e){try{rec.start()}catch(x){stopUI();freeTrack()}}
+}
+/* diagnóstico do microfone */
+let mStream=null,mAC=null,mRaf=0,mTimer=0;
+function micStop(){
+  cancelAnimationFrame(mRaf);clearTimeout(mTimer);
+  if(mStream){mStream.getTracks().forEach(t=>t.stop());mStream=null}
+  if(mAC){try{mAC.close()}catch(e){}mAC=null}
+  $('#micLvl').style.width='0';
+}
+async function micFill(){
+  let list=[];
+  try{list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId!=='communications')}catch(e){}
+  const sel=$('#micSel');
+  sel.innerHTML=`<option value="">Padrão do sistema</option>`+list.filter(d=>d.deviceId!=='default').map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Microfone '+(i+1))}</option>`).join('');
+  sel.value=S.settings.micId&&[...sel.options].some(o=>o.value===S.settings.micId)?S.settings.micId:'';
+  const proto=location.protocol==='file:'?'arquivo local':location.protocol.replace(':','');
+  $('#micInfo').textContent=`${list.length?list.length+' entrada(s) de áudio encontrada(s).':'Nenhuma entrada de áudio encontrada.'} · Reconhecimento de voz: ${SR?'disponível':'indisponível neste navegador'} · Origem: ${proto}`;
+  return list.length;
+}
+async function openMicDiag(msg){
+  const d=$('#dMic');
+  $('#micMsg').innerHTML=msg?`<span class="errc">⚠ ${esc(msg)}</span>`:'<span class="muted">Clique em "Testar" e fale: a barra deve se mexer.</span>';
+  if(!d.open)d.showModal();
+  micStop();await micFill();
+}
+async function micTest(){
+  micStop();
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('#micMsg').innerHTML='<span class="errc">⚠ Este navegador não permite acessar o microfone nesta página.</span>';return}
+  const id=$('#micSel').value;
+  try{
+    mStream=await navigator.mediaDevices.getUserMedia({audio:id?{deviceId:{exact:id}}:true});
+  }catch(e){$('#micMsg').innerHTML=`<span class="errc">⚠ ${esc(micErrText(e))}</span>`;await micFill();return}
+  S.settings.micId=id;save();await micFill();
+  $('#micMsg').innerHTML='<span class="okc">✓ Microfone aberto.</span> <span class="muted">Fale algo: a barra deve se mexer.</span>';
+  try{
+    mAC=new (window.AudioContext||window.webkitAudioContext)();
+    const an=mAC.createAnalyser();an.fftSize=512;mAC.createMediaStreamSource(mStream).connect(an);
+    const buf=new Uint8Array(an.fftSize);let peak=0;
+    const loop=()=>{an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));
+      peak=Math.max(peak,m);$('#micLvl').style.width=Math.min(100,m/90*100)+'%';mRaf=requestAnimationFrame(loop)};
+    loop();
+    mTimer=setTimeout(()=>{
+      $('#micMsg').innerHTML=peak>6?'<span class="okc">✓ O microfone está captando o seu som.</span> Pode fechar e usar o 🎤.':'<span class="errc">⚠ O microfone abriu, mas não captou som.</span> <span class="muted">Fale mais perto, aumente o volume de entrada no sistema ou escolha outro microfone.</span>';
+      micStop();
+    },6000);
+  }catch(e){}
+}
+$('#micTest').onclick=micTest;
+$('#micSel').onchange=()=>{S.settings.micId=$('#micSel').value;save();micStop()};
+$('#dMic').addEventListener('close',micStop);
+if(!SR){$('#mic').title='Voz indisponível neste navegador (use Chrome ou Edge)'}
+$('#mic').addEventListener('click',toggleVoice);
+
+const MOODS=[['Tudo em dia','var(--normal)'],['Pequeno atraso','#8fbf3a'],['Atrasando','var(--warn)'],['Atrasado','#e07a1f'],['Muito atrasado','#e5484d'],['Crítico','#c0262b']];
+const PETC={D:'#232a3d',H:'#3a4262',A:'#35d0ff',W:'#ffffff',E:'#232a3d',M:'#232a3d',R:'#ff7a8a',K:'#ff9db0',S:'#6ec1ff',Y:'#ffe66d'};
+const PETB=['#ffd75e','#ffd75e','#ffd75e','#ffc155','#ff9d5c','#ff6b6b'];
+const HEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
+const HEART_SVG=HEART.map((r,y)=>[...r].map((c,x)=>c==='X'?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('');
+function hpHTML(full){return '<span class="hpl">HP</span>'+[0,1,2,3,4].map(i=>`<svg viewBox="0 0 7 6" shape-rendering="crispEdges" class="${i<full?'hp-on':'hp-off'}">${HEART_SVG}</svg>`).join('')}
+
+// Mascote gamer em pixel art (18x16): cabeça, fone com microfone e uma expressão por nível
+function petSVG(lv){
+  const W=18,Hh=16,g=Array.from({length:Hh},()=>Array(W).fill(''));
+  const set=(x,y,c)=>{if(x>=0&&x<W&&y>=0&&y<Hh)g[y][x]=c};
+  const rect=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
+  const cells=(a,c)=>a.forEach(([x,y])=>set(x,y,c));
+  const px=(x,y,c,w=1,h=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PETC[c]}"/>`;
+  const pxs=(a,c)=>a.map(([x,y])=>px(x,y,c)).join('');
+  const ell=(x,y,rx,ry)=>((x+.5-9)/rx)**2+((y+.5-8.5)/ry)**2<=1;
+  // cabeça + contorno
+  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)if(ell(x,y,6.2,6))set(x,y,'B');
+  const base=g.map(r=>r.slice());
+  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++)if(base[y][x]==='B'&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>!(base[y+dy]&&base[y+dy][x+dx])))set(x,y,'D');
+  // fone: arco, conchas e microfone
+  for(let y=0;y<=7;y++)for(let x=0;x<W;x++)if(ell(x,y,7.4,7.2)&&!ell(x,y,6.2,6)&&!g[y][x])set(x,y,'H');
+  rect(1,6,2,5,'H');rect(15,6,2,5,'H');
+  cells([[2,11],[3,12],[4,12]],'H');set(5,12,'A');
+  // rosto
+  if(lv<=1){rect(5,10,2,1,'K');rect(11,10,2,1,'K')}
+  if(lv===0){rect(6,11,6,1,'M');rect(7,12,4,1,'M');rect(8,12,2,1,'R')}
+  else if(lv===1){cells([[6,11],[11,11]],'M');rect(7,12,4,1,'M')}
+  else if(lv===2){rect(7,12,4,1,'M')}
+  else if(lv===3){cells([[5,6],[6,5],[7,5],[12,6],[11,5],[10,5]],'M');rect(7,11,4,1,'M');cells([[6,12],[11,12]],'M')}
+  else if(lv===4){cells([[5,6],[6,5],[7,4],[12,6],[11,5],[10,4]],'M');rect(7,11,4,1,'M');cells([[6,12],[11,12]],'M')}
+  else{rect(7,11,4,2,'M');rect(7,11,4,1,'W')}
+  // olhos
+  let eyes='';
+  if(lv===0)eyes=pxs([[5,8],[6,7],[7,8],[10,8],[11,7],[12,8]],'E');
+  else if(lv<=4)eyes=px(6,7,'E',2,2)+px(10,7,'E',2,2)+(lv<=3?px(6,7,'W')+px(10,7,'W'):'');
+  else eyes=pxs([[5,6],[7,6],[6,7],[5,8],[7,8],[10,6],[12,6],[11,7],[10,8],[12,8]],'E');
+  eyes=`<g class="${lv>=1&&lv<=4?'eyes':''}">${eyes}</g>`;
+  // efeitos
+  const star=(cx,cy,d)=>`<g class="tw" style="animation-delay:${d}s">${px(cx,cy-1,'Y')}${px(cx-1,cy,'Y',3)}${px(cx,cy+1,'Y')}</g>`;
+  const drop=(x,y,d)=>`<g class="drop" style="animation-delay:${d}s">${px(x,y,'S',1,2)}</g>`;
+  let fx='';
+  if(lv===0)fx=star(1,2,0)+star(16,3,.7);
+  else if(lv===1)fx=star(16,3,0);
+  else if(lv===3)fx=drop(13,8,0);
+  else if(lv===4)fx=drop(13,7,0)+drop(4,8,.8)+`<g class="tear">${px(6,9,'S')+px(11,9,'S')}</g>`;
+  else if(lv===5)fx=drop(13,6,0)+drop(4,7,.5)+drop(9,5,1)+`<g class="steam">${px(3,1,'W',2)}${px(13,1,'W',2)}</g>`;
+  // grade -> retângulos
+  let body='';
+  for(let y=0;y<Hh;y++){let x=0;while(x<W){const c=g[y][x];if(!c){x++;continue}let w=1;while(x+w<W&&g[y][x+w]===c)w++;body+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c==='B'?PETB[lv]:PETC[c]}"/>`;x+=w}}
+  return `<svg viewBox="0 0 18 16" shape-rendering="crispEdges" role="img" aria-label="${MOODS[lv][0]}"><g class="pb">${body}<g class="glow">${px(1,7,'A',1,3)}${px(16,7,'A',1,3)}</g>${eyes}${fx}</g></svg>`;
+}
+let lastPend=null,lastDay=null,partyUntil=0;
+function celebrate(){
+  partyUntil=Date.now()+5000;
+  play('win');
+  const old=$('#fx');if(old)old.remove();
+  const fx=document.createElement('div');fx.id='fx';
+  const cols=['#ffd75e','#ff6b6b','#35d0ff','#2f9e6b','#8e5be8','#ff9d5c','#ffffff'];
+  let h='';
+  for(let i=0;i<70;i++){
+    const w=6+Math.random()*7;
+    h+=`<i class="cf" style="left:${(Math.random()*100).toFixed(1)}%;width:${w.toFixed(0)}px;height:${(w*(.5+Math.random()*.9)).toFixed(0)}px;background:${cols[i%cols.length]};animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.9).toFixed(2)}s"></i>`;
+  }
+  h+='<div class="win"><i>🏆</i><b>DIA ZERADO!</b><span>Todas as pendências concluídas. Missão cumprida!</span></div>';
+  fx.innerHTML=h;document.body.appendChild(fx);
+  const end=()=>{fx.remove()};
+  fx.querySelector('.win').addEventListener('click',end);
+  setTimeout(end,5200);
+  setTimeout(updateMood,5100);
+}
+let petLv=-1;
+function updateMood(){
+  const n=alerts().length,lv=Math.min(n,5),m=MOODS[lv],box=$('#mood');
+  if(lv!==petLv){petLv=lv;box.className='pet lv'+lv;$('#petArt').innerHTML=petSVG(lv);$('#hp').innerHTML=hpHTML(5-lv)}
+  const party=Date.now()<partyUntil;
+  box.classList.toggle('party',party);
+  $('#moodT').textContent=party?'Missão cumprida!':m[0];
+  $('#moodS').textContent=n?`${n} demanda${n>1?'s':''} fora do prazo`:'Nenhuma demanda atrasada';
+  box.style.borderColor=m[1];
+}
+function bannerHTML(){
+  const A=alerts();if(!A.length)return '';
+  const show=A.slice(0,6),more=A.length-show.length;
+  const why=x=>{const p=[];
+    if(x.st.over)p.push(`<span data-over="${x.t.id}" style="color:var(--urgent);font-weight:600">⚠ ${fmtClock(x.st.over)} acima do previsto</span> (estimado ${fmtMin(x.t.est)})`);
+    if(x.st.late)p.push(`⏰ atrasada ${fmtMin(x.st.late)} · previsto ${x.t.time}`);
+    if(x.st.prev)p.push(`📅 pendente de ${relLabel(x.k)}`);
+    return p.join(' · ')};
+  return `<div class="card alert"><div class="atitle">⏰ Atenção: ${A.length} ${A.length>1?'itens fora do prazo':'item fora do prazo'}</div>`
+    +show.map(x=>`<div class="arow"><div class="atxt"><b>${esc(x.t.title)}</b><div class="muted" style="font-size:12.5px">${why(x)}</div></div>
+      <div class="acts">${x.k!==cur?`<button class="btn sm" data-act="goto" data-day="${x.k}">Ver dia</button>`:''}<button class="ib go" data-act="timer" data-id="${x.t.id}" title="${x.t.runningSince?'Pausar':'Iniciar'}">${x.t.runningSince?'⏸':'▶'}</button><button class="ib" data-act="done" data-id="${x.t.id}" title="Concluir">✓</button></div></div>`).join('')
+    +(more>0?`<div class="muted" style="font-size:12.5px;margin-top:6px">… e mais ${more}</div>`:'')+`</div>`;
+}
+
+function rowHTML(t){
+  const run=!!t.runningSince;
+  const c=CATS[t.cat]||CATS.outros;
+  const el=elapsed(t),st=stat(t,cur),slow=t.done&&t.est>0&&el>t.est*60;
+  const timeBtn=t.time
+    ?`<button class="b${st.late?' late':''}" data-act="time" data-id="${t.id}" title="Alterar horário">🕑 ${t.time}</button>`
+    :(t.done?'':`<button class="b" data-act="time" data-id="${t.id}" title="Definir horário">＋ horário</button>`);
+  const remBtn=(t.time&&!t.done)?`<button class="b" data-act="remind" data-id="${t.id}" title="Alterar o aviso antes do horário">${t.remind?'🔔 '+fmtMin(t.remind)+' antes':'＋ aviso'}</button>`:'';
+  const flags=(st.late?`<span class="b late">⏰ Atrasada ${fmtMin(st.late)}</span>`:'')
+    +(st.soonIn!==null?`<span class="b soon">⏳ ${st.soonIn?'começa em '+st.soonIn+'min':'começa agora'}</span>`:'')
+    +(st.prev?'<span class="b late">⏰ Pendente de dia anterior</span>':'')
+    +(st.over?`<span class="b over" data-over="${t.id}" title="Estimado: ${fmtMin(t.est)}">⚠ ${fmtClock(st.over)} acima do previsto</span>`:'');
+  return `<div class="task p-${t.prio} ${t.done?'done':''} ${run?'running':''} ${(st.late||st.prev)?'late':''} ${st.over?'overrun':''} ${slow?'slow':''}">
+    <button class="chk" data-act="done" data-id="${t.id}" title="${t.done?'Reabrir':'Concluir'}">${t.done?'✓':''}</button>
+    <div class="main">
+      <div class="title" data-title="${t.id}" title="Duplo clique para editar">${esc(t.title)}</div>
+      ${t.detail?`<div class="task-detail">${esc(t.detail)}</div>`:''}
+      <div class="meta">
+        <button class="b prio-${t.prio}" data-act="prio" data-id="${t.id}" title="Clique para mudar a prioridade">${t.prio==='urgent'?'🔴 ':''}${PRIO[t.prio]}</button>
+        <span class="b" style="background:${c.c}22;color:${c.c}">${esc(c.n)}</span>
+        <button class="b" data-act="est" data-id="${t.id}" title="Definir tempo estimado">${t.est?'⏱ '+fmtMin(t.est):'＋ tempo'}</button>
+        ${timeBtn}${remBtn}${flags}
+        ${t.type==='rotina'?'<span class="b">🔁 Rotina</span>':''}${t.type==='demanda'?'<span class="b">⚡ Imprevisto</span>':''}
+        ${(el>0||run)?`<span class="b spent${st.over?' hot':''}${slow?' bad':''}" data-tick="${t.id}">⏳ ${fmtClock(el)}</span>`:''}
+      </div>
+    </div>
+    <div class="acts">
+      ${t.done?'':`<button class="ib go" data-act="timer" data-id="${t.id}" title="${run?'Pausar':'Iniciar cronômetro'}">${run?'⏸':'▶'}</button>`}
+      <button class="ib" data-act="del" data-id="${t.id}" title="Excluir">✕</button>
+    </div></div>`;
+}
+
+function render(){
+  const D=day(cur),tasks=D.tasks,pend=sorted(tasks),done=tasks.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
+  const isToday=cur===todayKey();
+  const dd=parseKey(cur),week=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'],months=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+  $('#dlabel').innerHTML=`${week[dd.getDay()]}, ${dd.getDate()} ${months[dd.getMonth()]}`+(isToday?'<span class="tag-today">hoje</span>':'');
+  const total=tasks.length,pct=total?Math.round(done.length/total*100):0;
+  const work=(S.settings.work||480),loadMin=tasks.reduce((a,t)=>a+(t.est||0),0),pendMin=pend.reduce((a,t)=>a+(t.est||0),0);
+  const over=loadMin>work,noEst=pend.filter(t=>!t.est).length;
+  const dem=tasks.filter(t=>t.type==='demanda').length,urg=tasks.filter(t=>t.prio==='urgent').length;
+  const now=pend[0];
+
+  let h=bannerHTML()+`<div class="stats">
+    <div class="card stat progress-card"><div class="lbl">✨ Seu progresso de hoje</div><div class="val">${done.length}/${total} <span class="muted" style="font-size:14px">(${pct}%)</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="progress-message"><span class="progress-emoji">${pct===100&&total?"🏆":pct>=70?"🌟":pct>=35?"💪":"🌱"}</span>${total===0?"Comece com uma pequena tarefa. Cada passo conta!":pct===100?"Dia concluído! Excelente trabalho — você fez acontecer.":pct>=70?"Você está quase lá! Continue nesse ritmo.":pct>=35?"Bom avanço! Cada tarefa concluída libera espaço para o que vem depois.":"Progresso é movimento. Escolha a próxima tarefa e avance um passo."}</div></div>
+    <div class="card stat"><div class="lbl">Carga estimada × jornada de ${fmtMin(work)}</div><div class="val">${fmtMin(loadMin)} <span class="muted" style="font-size:14px">faltam ${fmtMin(pendMin)}</span></div>
+      <div class="bar ${over?'over':''}"><i style="width:${Math.min(100,loadMin/work*100)}%"></i></div>
+      ${over?`<div class="warn">⚠ ${fmtMin(loadMin-work)} acima da jornada: adie ou delegue tarefas de baixa prioridade.</div>`:''}
+      ${noEst?`<div class="muted" style="font-size:12.5px;margin-top:4px">${noEst} pendente(s) sem estimativa</div>`:''}</div>
+    <div class="card stat"><div class="lbl">Imprevistos / urgentes</div><div class="val">${dem} <span class="muted" style="font-size:14px">/ ${urg} urgentes</span></div><div class="muted" style="font-size:12.5px">Mede o quanto o dia foi “invadido”.</div></div>
+  </div>`;
+
+  if(now){
+    const run=!!now.runningSince,sn=stat(now,cur);
+    h+=`<div class="card focus" style="border-left-color:var(--${now.prio==='urgent'?'urgent':now.prio==='low'?'low':'normal'})">
+      <div class="t"><div class="k">${run?'Em andamento':'Próxima ação'}${sn.late?' · ⏰ atrasada '+fmtMin(sn.late):''}</div><div class="n">${now.prio==='urgent'?'🔴 ':''}${esc(now.title)}</div>
+        <div class="muted" style="font-size:13px">${esc((CATS[now.cat]||CATS.outros).n)}${now.est?' · estimado '+fmtMin(now.est):''}${now.time?' · '+now.time:''}</div>
+        ${sn.over?`<div class="warn" data-over="${now.id}">⚠ ${fmtClock(sn.over)} acima do previsto</div>`:''}</div>
+      <div class="clock${sn.over?' hot':''}" data-tick="${now.id}">${fmtClock(elapsed(now))}</div>
+      <button class="btn primary" data-act="timer" data-id="${now.id}">${run?'⏸ Pausar':'▶ Iniciar'}</button>
+      <button class="btn" data-act="done" data-id="${now.id}">✓ Concluir</button></div>`;
+  }
+
+  h+=`<h2 class="sec">A fazer (${pend.length})</h2>`;
+  if(pend.length)h+=pend.map(rowHTML).join('');
+  else h+=`<div class="empty">${total?'🎉 Tudo concluído por hoje!':'Nenhuma tarefa neste dia. Adicione acima'+(S.routines.length?'.':' ou crie suas <b>rotinas</b> em 🔁.')}</div>`;
+
+  if(done.length)h+=`<details class="card" data-k="done" style="padding:8px 14px"><summary>Concluídas (${done.length})</summary><div style="margin-top:10px">${done.map(rowHTML).join('')}</div></details>`;
+
+  // fechamento do dia
+  const byCat={};tasks.forEach(t=>{const o=byCat[t.cat]||(byCat[t.cat]={est:0,sp:0,n:0,d:0});o.est+=t.est||0;o.sp+=elapsed(t);o.n++;if(t.done)o.d++});
+  const maxv=Math.max(1,...Object.values(byCat).map(o=>Math.max(o.est,o.sp/60)));
+  const carryN=tasks.filter(t=>!t.done&&t.type!=='rotina').length;
+  h+=`<details class="card" data-k="review"><summary>📊 Revisão e fechamento do dia</summary>
+    <p class="muted" style="margin:10px 0 4px">Estimado × realizado por categoria (use ▶ nas tarefas para medir o tempo real).</p>
+    ${Object.keys(byCat).length?Object.keys(byCat).map(k=>{const o=byCat[k],c=CATS[k]||CATS.outros;
+      return `<div class="cat-row"><span style="color:${c.c};font-weight:600">${esc(c.n)}</span>
+        <div><div class="bar" title="Estimado"><i style="width:${o.est/maxv*100}%;background:${c.c}55"></i></div><div class="bar" style="margin-top:3px" title="Realizado"><i style="width:${Math.min(100,o.sp/60/maxv*100)}%;background:${c.c}"></i></div></div>
+        <span class="muted">est. ${fmtMin(o.est)} · real ${fmtMin(o.sp/60)} · ${o.d}/${o.n} feitas</span></div>`}).join(''):'<div class="muted">Sem dados ainda.</div>'}
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn" data-act="carry" ${carryN?'':'disabled'}>➡ Levar ${carryN} pendente(s) para o dia seguinte</button>
+      <span class="muted" style="font-size:12.5px">Rotinas não são levadas: elas reaparecem sozinhas.</span></div></details>`;
+
+  const openSt={};document.querySelectorAll('#view details').forEach(d=>openSt[d.dataset.k]=d.open);
+  $('#view').innerHTML=h;
+  document.querySelectorAll('#view details').forEach(d=>{if(openSt[d.dataset.k])d.open=true});
+  if(cur===todayKey()&&lastDay===cur&&lastPend>0&&pend.length===0&&total>0)celebrate();
+  lastPend=pend.length;lastDay=cur;
+  lastSig=alertSig();
+  updateMood();
+  tickTitle();
+}
+
+let lastToday=todayKey(),lastSig='';
+function tick(){
+  const tk=todayKey();
+  if(tk!==lastToday){if(cur===lastToday)cur=tk;lastToday=tk;render()}
+  document.querySelectorAll('[data-tick]').forEach(el=>{
+    const f=findTask(el.dataset.tick);if(!f)return;
+    const s=fmtClock(elapsed(f.t));el.textContent=el.classList.contains('spent')?'⏳ '+s:s;
+  });
+  document.querySelectorAll('[data-over]').forEach(el=>{
+    const f=findTask(el.dataset.over);if(!f)return;
+    const ov=elapsed(f.t)-(f.t.est||0)*60;if(ov>0)el.textContent='⚠ '+fmtClock(ov)+' acima do previsto';
+  });
+  checkNotifs();
+  if(alertSig()!==lastSig){
+    const a=document.activeElement;
+    if(!(a&&a.tagName==='INPUT'&&a.closest('#view')))render();
+  }
+  tickTitle();
+}
+function tickTitle(){
+  const r=runningTask();
+  if(r){const ov=r.est?elapsed(r)-r.est*60:0;document.title=(ov>0?`⚠ +${fmtClock(ov)} · `:`▶ ${fmtClock(elapsed(r))} · `)+r.title;return}
+  const n=alerts().filter(x=>x.st.late||x.st.prev).length;
+  document.title=n?`⏰ ${n} atrasada${n>1?'s':''} · Meu Dia`:'Meu Dia';
+}
+(function startTimer(){
+  let fb=false;const fallback=()=>{if(!fb){fb=true;setInterval(tick,1000)}};
+  try{
+    const w=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(1)},1000)'],{type:'text/javascript'})));
+    w.onmessage=tick;w.onerror=fallback;
+  }catch(e){fallback()}
+})();
+
+/* ---------- Ações ---------- */
+$('#view').addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const act=el.dataset.act,id=el.dataset.id;
+  if(act==='carry')return carry();
+  if(act==='goto'){go(el.dataset.day);return}
+  const f=findTask(id);if(!f)return;const t=f.t;
+  if(act==='done'){
+    if(!t.done){stopT(t);t.done=true;t.doneAt=Date.now()}else{t.done=false;t.doneAt=null;t.n={}}
+  }else if(act==='timer'){
+    if(t.runningSince)stopT(t);else{stopAll();t.runningSince=Date.now()}
+  }else if(act==='del'){
+    if(!confirm('Excluir "'+t.title+'"?'))return;
+    f.D.tasks=f.D.tasks.filter(x=>x!==t);
+  }else if(act==='prio'){
+    t.prio=NEXTPRIO[t.prio];
+  }else if(act==='est'){
+    const v=prompt('Tempo estimado (ex.: 30, 45m, 1h30):',t.est?fmtMin(t.est):'');
+    if(v===null)return;t.est=parseDur(v);
+  }else if(act==='remind'){
+    const v=prompt('Avisar quantos minutos antes do horário? (0 = sem aviso)',t.remind||0);
+    if(v===null)return;t.remind=Math.max(0,Math.min(720,parseInt(v,10)||0));
+  }else if(act==='time'){
+    const v=prompt('Horário (ex.: 14:30, 9h, 8) — deixe vazio para remover:',t.time||'');
+    if(v===null)return;const m=v.trim().match(/^(\d{1,2})(?:[:h](\d{2})?)?$/);
+    t.time=(m&&+m[1]<24&&+(m[2]||0)<60)?pad(+m[1])+':'+pad(+(m[2]||0)):'';
+  }
+  if(act==='time'||act==='est'||act==='remind')t.n={};
+  save();const before=partyUntil;render();
+  if(act==='done'&&t.done&&partyUntil===before)play('done');
+});
+$('#view').addEventListener('change',e=>{const box=e.target.closest('[data-detail]');if(!box)return;const f=findTask(box.dataset.detail);if(f){f.t.detail=box.value.trim();save()}});
+$('#view').addEventListener('dblclick',e=>{
+  const el=e.target.closest('[data-title]');if(!el)return;
+  const f=findTask(el.dataset.title);if(!f)return;
+  const inp=document.createElement('input');inp.value=f.t.title;el.replaceChildren(inp);inp.focus();inp.select();
+  let fin=false;
+  const commit=ok=>{if(fin)return;fin=true;const v=inp.value.trim();if(ok&&v){f.t.title=v;save()}render()};
+  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')commit(true);if(ev.key==='Escape')commit(false)});
+  inp.addEventListener('blur',()=>commit(true));
+});
+function carry(){
+  const D=day(cur),nx=shift(cur,1);
+  const mv=D.tasks.filter(t=>!t.done&&t.type!=='rotina');
+  if(!mv.length)return toast('Nada para levar');
+  if(!confirm(`Levar ${mv.length} tarefa(s) pendente(s) para ${parseKey(nx).toLocaleDateString('pt-BR')}?`))return;
+  mv.forEach(stopT);
+  D.tasks=D.tasks.filter(t=>!mv.includes(t));
+  const N=day(nx);mv.forEach(t=>{t.type='planejada';N.tasks.push(t)});
+  save();render();toast('Pendências levadas para o dia seguinte');
+}
+
+/* ---------- Navegação ---------- */
+function go(k){cur=k;$('#fType').value=k>todayKey()?'planejada':'demanda';render()}
+$('#prev').onclick=()=>go(shift(cur,-1));
+$('#next').onclick=()=>go(shift(cur,1));
+$('#today').onclick=()=>go(todayKey());
+$('#newDetailToggle').onclick=()=>{const box=$('#newDetail');box.hidden=!box.hidden;$('#newDetailToggle').setAttribute('aria-expanded',String(!box.hidden));$('#newDetailToggle').textContent=box.hidden?'Adicionar detalhamento (opcional)':'Ocultar detalhamento';if(!box.hidden)box.focus()};
+$('#bAdd').onclick=addTask;
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();if(e.key==='Escape')e.target.blur()});
+document.addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='n'||e.key==='N'||e.key==='/'){e.preventDefault();$('#q').focus()}
+  if(e.key==='v'||e.key==='V'){e.preventDefault();toggleVoice()}
+});
+
+/* ---------- Rotinas ---------- */
+let editingR=null;
+function fillCats(sel){const old=sel.value;sel.innerHTML=Object.keys(CATS).map(k=>`<option value="${k}">${esc(CATS[k].n)}</option>`).join('');if(CATS[old])sel.value=old}
+fillCats($('#fCat'));fillCats($('#rCat'));$('#fCat').value='operacao';$('#fType').value='demanda';
+$('#rDays').innerHTML=DOW.map((n,i)=>`<label><input type="checkbox" value="${i}" ${i>=1&&i<=5?'checked':''}> ${n}</label>`).join('');
+
+function renderRot(){
+  const L=[...S.routines].sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+  $('#rotList').innerHTML=L.length?L.map(r=>`<div class="rrow"><div><b>${esc(r.title)}</b><div class="muted" style="font-size:12.5px">${esc(CATS[r.cat]?.n||'Outros')} · ${r.days.map(d=>DOW[d]).join(', ')}${r.time?' · '+r.time:''}${r.est?' · '+fmtMin(r.est):''}${r.remind?' · 🔔 '+fmtMin(r.remind):''}${r.detail?' · 📝 '+esc(r.detail):''}</div></div>
+    <div style="display:flex;gap:6px"><button class="btn sm" data-redit="${r.id}">Editar</button><button class="btn sm" data-rdel="${r.id}">Excluir</button></div></div>`).join('')
+    :`<div class="empty">Nenhuma rotina ainda.<br><br><button class="btn" id="bSample">✨ Carregar exemplos (estoque/operação)</button></div>`;
+}
+$('#rotList').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-redit]'),dl=e.target.closest('[data-rdel]');
+  if(e.target.id==='bSample'){
+    const wk=[1,2,3,4,5];
+    [['Reunião rápida de início de turno com a equipe','equipe',15,'07:30'],['Conferir recebimentos e notas fiscais do dia','estoque',45,'08:00'],['Verificar itens abaixo do estoque mínimo','estoque',30,'09:00'],['Contagem cíclica de itens críticos','estoque',45,'10:00'],['Aprovar e separar requisições de materiais','operacao',40,'14:00'],['Atualizar sistema e organizar pendências do dia','outros',20,'17:00']]
+      .forEach(([title,cat,est,time])=>S.routines.push({id:uid(),title,cat,est,time,prio:'normal',remind:10,days:wk}));
+    syncRoutines();save();renderRot();render();toast('Exemplos carregados — ajuste como quiser');return;
+  }
+  if(ed){const r=S.routines.find(x=>x.id===ed.dataset.redit);editingR=r.id;
+    $('#rTitle').value=r.title;$('#rDetail').value=r.detail||'';$('#rCat').value=r.cat;$('#rPrio').value=r.prio||'normal';$('#rEst').value=r.est?fmtMin(r.est):'';$('#rTime').value=r.time||'';$('#rRemind').value=String(r.remind||0);
+    document.querySelectorAll('#rDays input').forEach(c=>c.checked=r.days.includes(+c.value));
+    $('#rotFormTitle').textContent='Editar rotina';$('#rCancel').hidden=false;$('#rTitle').focus()}
+  if(dl){const id=dl.dataset.rdel,r=S.routines.find(x=>x.id===id);if(!confirm('Excluir a rotina "'+r.title+'"? As ocorrências pendentes de hoje em diante serão removidas.'))return;
+    S.routines=S.routines.filter(x=>x.id!==id);
+    const tk=todayKey();for(const k in S.days)if(k>=tk)S.days[k].tasks=S.days[k].tasks.filter(t=>!(t.routineId===id&&!t.done&&!t.runningSince));
+    save();renderRot();render()}
+});
+function resetRotForm(){editingR=null;$('#rotForm').reset();$('#rDetail').value='';$('#rRemind').value=String(S.settings.remind);$('#rotFormTitle').textContent='Nova rotina';$('#rCancel').hidden=true;
+  document.querySelectorAll('#rDays input').forEach(c=>c.checked=+c.value>=1&&+c.value<=5)}
+$('#rCancel').onclick=resetRotForm;
+function syncRoutines(){
+  const tk=todayKey();
+  for(const k in S.days){if(k<tk)continue;const D=S.days[k],wd=parseKey(k).getDay();
+    D.tasks=D.tasks.filter(t=>{if(!t.routineId||t.done||t.runningSince)return true;const r=S.routines.find(x=>x.id===t.routineId);return r&&r.days.includes(wd)});
+    D.tasks.forEach(t=>{if(!t.routineId||t.done)return;const r=S.routines.find(x=>x.id===t.routineId);if(r){if(t.time!==r.time||t.est!==r.est||t.remind!==(r.remind||0)||t.detail!==(r.detail||''))t.n={};t.title=r.title;t.detail=r.detail||'';t.cat=r.cat;t.est=r.est;t.time=r.time;t.remind=r.remind||0;t.prio=r.prio||'normal'}});
+    D.generated=false}
+}
+$('#rotForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const days=[...document.querySelectorAll('#rDays input:checked')].map(c=>+c.value);
+  if(!days.length)return toast('Marque ao menos um dia da semana');
+  const data={title:$('#rTitle').value.trim(),detail:$('#rDetail').value.trim(),cat:$('#rCat').value,prio:$('#rPrio').value,est:parseDur($('#rEst').value),time:$('#rTime').value,remind:+$('#rRemind').value,days};
+  if(editingR)Object.assign(S.routines.find(r=>r.id===editingR),data);else S.routines.push(Object.assign({id:uid()},data));
+  syncRoutines();save();resetRotForm();renderRot();render();toast('Rotina salva');
+});
+$('#bRot').onclick=()=>{renderRot();$('#dRot').showModal()};
+
+/* ---------- Configurações / backup ---------- */
+function renderCatManage(){ $('#catManage').innerHTML=Object.keys(CATS).map(k=>`<div class="setrow"><span style="width:12px;height:12px;border-radius:50%;background:${CATS[k].c}"></span><span style="flex:1">${esc(CATS[k].n)}</span><button type="button" class="btn sm" data-cat-del="${k}" ${Object.keys(CATS).length<=1?'disabled':''}>Excluir</button></div>`).join(''); }
+$('#catManage').addEventListener('click',e=>{const b=e.target.closest('[data-cat-del]');if(!b)return;const k=b.dataset.catDel;if(!confirm('Excluir esta categoria? As tarefas existentes serão movidas para Outras.'))return;Object.keys(S.days).forEach(d=>S.days[d].tasks.forEach(t=>{if(t.cat===k)t.cat='outros'}));S.routines.forEach(r=>{if(r.cat===k)r.cat='outros'});delete CATS[k];S.settings.cats=CATS;fillCats($('#fCat'));fillCats($('#rCat'));save();renderCatManage();render();});
+$('#bCatAdd').onclick=()=>{const name=$('#newCatName').value.trim();if(!name)return toast('Informe o nome da categoria');let key=norm(name).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');if(!key||CATS[key])return toast('Já existe uma categoria com esse nome');CATS[key]={n:name,c:$('#newCatColor').value};S.settings.cats=CATS;fillCats($('#fCat'));fillCats($('#rCat'));$('#newCatName').value='';save();renderCatManage();toast('Categoria adicionada');};
+$('#bSet').onclick=()=>{
+  const st=S.settings;$('#sWork').value=(st.work||480)/60;
+  $('#sTheme').value=st.theme||'dark';renderCatManage();$('#sSound').checked=!!st.sound;$('#sVol').value=st.vol;$('#sRemind').value=String(st.remind);$('#sSys').checked=!!st.sys;
+  $('#dSet').showModal();
+};
+$('#sSave').onclick=()=>{
+  const h=parseFloat($('#sWork').value),st=S.settings;
+  if(h>0&&h<=16)st.work=Math.round(h*60);
+  st.theme=$('#sTheme').value;document.body.dataset.theme=st.theme;st.cats=CATS;st.sound=$('#sSound').checked;st.vol=+$('#sVol').value;st.remind=+$('#sRemind').value;st.sys=$('#sSys').checked;
+  $('#fRem').value=String(st.remind);updSnd();
+  if(st.sys){st.nbarOff=false;if(notifState()==='default')askNotif()}
+  updNbar();
+  save();render();$('#dSet').close();
+};
+$('#bTestSys').onclick=testSys;
+$('#bMicDiag').onclick=()=>{$('#dSet').close();openMicDiag('')};
+document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{S.settings.vol=+$('#sVol').value||S.settings.vol;play(b.dataset.snd,true)});
+$('#bExp').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  a.download='meu-dia-backup-'+todayKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('#bImp').onclick=()=>$('#fImp').click();
+$('#fImp').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.days||!d.routines)throw 0;if(!confirm('Importar vai substituir os dados atuais. Continuar?'))return;S=normS(d);save();render();$('#dSet').close();toast('Dados importados')}catch(x){toast('Arquivo inválido')}};
+  r.readAsText(f);e.target.value='';
+};
+$('#bClr').onclick=()=>{if(confirm('Apagar TODAS as tarefas e rotinas? Isso não pode ser desfeito.')){S=normS({routines:[],days:{},settings:{}});save();render();$('#dSet').close()}};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* ---------- Toast ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3400)}
+
+/* ---------- Início ---------- */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message',e=>{
+    if(e.data&&e.data.type==='MEUDIA_GO_DAY'&&e.data.day)go(e.data.day);
+  });
+}
+window.addEventListener('beforeunload',()=>{save()});
+$('#fRem').value=String(S.settings.remind);
+$('#fRem').addEventListener('change',()=>{S.settings.remind=+$('#fRem').value;save()});
+document.body.dataset.theme=S.settings.theme||'dark';
+registerNotifWorker();
+updSnd();
+updNbar();
+render();
+checkNotifs();
+</script>
+</body>
+</html>
