@@ -28,3 +28,18 @@ NOTIFICACOES DO WINDOWS
 - Use "Testar notificacao" para confirmar a exibicao no Windows.
 - O navegador precisa continuar aberto (pode ficar minimizado). Fechar completamente o navegador encerra o agendamento local; para avisos com o navegador fechado seria necessario um aplicativo/servico residente no Windows.
 - Confira tambem Configuracoes do Windows > Sistema > Notificacoes e permita notificacoes para o Chrome/Edge. Desative Nao perturbe durante o teste.
+
+
+ICONE E INSTALACAO COMO APLICATIVO
+- O Meu Dia agora tem icone proprio: aparece na aba do navegador (versao simplificada, nitida em 16 px),
+  no cabecalho do app, nas notificacoes e como aplicativo instalado.
+- Para instalar (Chrome/Edge): abra o app pelo atalho (http://localhost:8123) e clique no icone de
+  "Instalar" na barra de enderecos (ou menu > "Instalar Meu Dia"). Ele ganha janela propria e icone
+  no menu Iniciar / area de trabalho / barra de tarefas.
+  Importante: o app instalado tambem usa o endereco local, entao a janela do atalho
+  (Iniciar-Meu-Dia) precisa estar aberta.
+- Atalho com icone (Windows): crie um atalho do Iniciar-Meu-Dia.bat na area de trabalho, clique com o
+  botao direito > Propriedades > Alterar icone > Procurar, e escolha  icons\Meu-Dia.ico.
+- Pasta icons/: icon.svg (original), icon-512/192.png, icon-maskable-*.png (Android),
+  apple-touch-icon.png (iPhone/iPad), favicon.ico e favicon-16/32/48.png (navegador), Meu-Dia.ico (atalhos).
+  Mantenha a pasta icons e o manifest.webmanifest ao lado do Meu-Dia.html.

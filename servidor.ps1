@@ -6,7 +6,7 @@ try { $l.Start() } catch {
   Write-Host "Nao foi possivel iniciar na porta $Port. Ela pode estar em uso (o Meu Dia ja esta aberto?)."
   exit 1
 }
-$mime = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript'; '.css'='text/css'; '.json'='application/json'; '.png'='image/png'; '.svg'='image/svg+xml'; '.ico'='image/x-icon' }
+$mime = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript'; '.css'='text/css'; '.json'='application/json'; '.png'='image/png'; '.svg'='image/svg+xml'; '.ico'='image/x-icon'; '.webmanifest'='application/manifest+json' }
 while ($l.IsListening) {
   $c = $l.GetContext(); $rq = $c.Request; $rs = $c.Response
   $p = [System.Uri]::UnescapeDataString($rq.Url.AbsolutePath)
