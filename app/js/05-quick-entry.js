@@ -108,7 +108,7 @@ $('#parsed').addEventListener('click',e=>{const b=e.target.closest('[data-ig]');
 
 function addTask(){
   const inp=$('#q'),raw=inp.value.trim();if(!raw)return;
-  if(listening&&rec)try{rec.stop()}catch(e){}
+  if(listening||rec||voiceBusy)voiceStopNow();
   const p=parseQuick(raw,ig);if(!p.title){toast('Escreva o título da tarefa');return}
   const target=p.date||cur,future=target>todayKey();
   const t=mk({title:p.title,detail:$('#newDetail').value.trim(),prio:p.prio||$('#fPrio').value,cat:p.cat||$('#fCat').value,est:p.est,time:p.time,remind:p.remind!=null?p.remind:+$('#fRem').value,type:future?'planejada':$('#fType').value});

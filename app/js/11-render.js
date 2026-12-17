@@ -93,9 +93,10 @@ function render(){
   lastSig=alertSig();
   updateMood();
   tickTitle();
+  sweepNotifs();
 }
 
-let lastToday=todayKey(),lastSig='';
+let lastToday=todayKey(),lastSig='',sweepN=0;
 function tick(){
   const tk=todayKey();
   if(tk!==lastToday){if(cur===lastToday)cur=tk;lastToday=tk;render()}
@@ -108,6 +109,7 @@ function tick(){
     const ov=elapsed(f.t)-(f.t.est||0)*60;if(ov>0)el.textContent='⚠ '+fmtClock(ov)+' acima do previsto';
   });
   checkNotifs();
+  if(++sweepN%5===0)sweepNotifs();
   if(alertSig()!==lastSig){
     const a=document.activeElement;
     if(!(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.closest('#view')))render();

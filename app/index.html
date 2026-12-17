@@ -89,6 +89,12 @@
   </div>
 </div></dialog>
 
+<dialog id="dCap" aria-label="Captura rápida"><div class="dlg cap">
+  <div class="cap-row"><span class="cap-ico" aria-hidden="true">＋</span><input id="capq" type="text" placeholder="Nova tarefa… ex.: ! Ligar para o fornecedor amanhã 10:00" autocomplete="off"><button type="button" class="btn primary" id="capGo">Adicionar</button></div>
+  <div id="capParsed" class="parsed"></div>
+  <div class="cap-hint">Enter adiciona · Esc fecha · atalhos: <code>!</code> urgente · <code>#categoria</code> · <code>30m</code> · <code>@14:30</code> · <code>amanhã</code></div>
+</div></dialog>
+
 <dialog id="dRot"><div class="dlg">
   <h2>🔁 Rotinas diárias</h2>
   <p class="muted">Tarefas fixas que aparecem sozinhas nos dias marcados. Você só marca como feita.</p>
@@ -141,7 +147,8 @@
     <button class="btn" id="bClr" style="color:var(--urgent)">Apagar tudo</button>
     <input type="file" id="fImp" accept=".json,application/json" hidden>
   </div>
-  <p class="muted" style="font-size:12px;margin:16px 0 0">Meu Dia <span id="setVer"></span> · formato dos dados <span id="setSchema"></span></p>
+  <p class="muted" style="font-size:12px;margin:16px 0 0">Atalhos: <b>Ctrl+Espaço</b> captura rápida · <b>N</b> campo da tarefa · <b>V</b> voz · <b>C</b> calendário</p>
+  <p class="muted" style="font-size:12px;margin:6px 0 0">Meu Dia <span id="setVer"></span> · formato dos dados <span id="setSchema"></span></p>
   <div style="text-align:right;margin-top:8px"><button class="btn primary" id="sSave">Salvar</button> <button class="btn" data-close>Fechar</button></div>
 </div></dialog>
 
@@ -186,6 +193,7 @@
 <script src="js/14-routines-ui.js"></script>
 <script src="js/15-settings.js"></script>
 <script src="js/16-calendar.js"></script>
-<script src="js/17-main.js"></script>
+<script src="js/17-capture.js"></script>
+<script src="js/18-main.js"></script>
 </body>
 </html>

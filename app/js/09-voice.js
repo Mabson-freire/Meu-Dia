@@ -20,60 +20,95 @@ function micErrText(e){
 }
 let voiceTrack=null;
 function freeTrack(){if(voiceTrack){try{voiceTrack.stop()}catch(e){}voiceTrack=null}}
+// ---- Controle do microfone ----
+// Regras para nunca ficar "preso" ligado:
+//  - voiceSid identifica a sessão atual; eventos atrasados de sessões antigas são ignorados;
+//  - voiceStopNow() encerra tudo na hora (sem esperar o navegador avisar) e libera o microfone;
+//  - um clique durante a abertura do microfone cancela a abertura (voiceBusy).
+const VOICE_WAIT_FIRST=10000, VOICE_SILENCE=6000, VOICE_MAX=90000;
+let voiceSid=0,voiceBusy=false,voiceTimer=null,voiceKill=0,voiceMaxT=0,voiceWant=false,voiceAcc='',voiceStart=0,voiceSpoke=false;
+function voiceDetach(r){if(r)r.onstart=r.onspeechstart=r.onresult=r.onerror=r.onend=null}
+function voiceStopNow(){
+  voiceSid++;voiceBusy=false;voiceWant=false;
+  clearTimeout(voiceTimer);clearTimeout(voiceKill);clearTimeout(voiceMaxT);
+  const r=rec;rec=null;voiceDetach(r);
+  if(r){try{r.abort()}catch(e){}try{r.stop()}catch(e){}}
+  const was=listening;stopUI();freeTrack();if(was)play('off');
+  renderPreview();
+  if(!document.querySelector('dialog[open]'))$('#q').focus();
+}
+// parada "educada" (fim por silêncio): pede o fim ao navegador e, se ele não responder, força
+function voiceSoftStop(){
+  voiceWant=false;clearTimeout(voiceTimer);
+  try{if(rec)rec.stop()}catch(e){}
+  clearTimeout(voiceKill);voiceKill=setTimeout(voiceStopNow,1500);
+}
+function voiceArm(){clearTimeout(voiceTimer);voiceTimer=setTimeout(voiceSoftStop,voiceSpoke?VOICE_SILENCE:VOICE_WAIT_FIRST)}
 async function toggleVoice(){
-  if(listening){voiceWant=false;clearTimeout(voiceTimer);try{rec.stop()}catch(e){}return}
+  if(listening||voiceBusy||rec){voiceStopNow();return}
   if(!SR){openMicDiag('Este navegador não tem reconhecimento de voz embutido (é o caso do Firefox). Use o Chrome, o Edge ou o Safari, ou o ditado do sistema descrito abaixo.');return}
+  const sid=++voiceSid;voiceBusy=true;
   // testa o microfone antes: o erro fica específico e o navegador já pede a permissão
   if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+    const id=S.settings.micId;let st;
     try{
-      const id=S.settings.micId;let st;
       try{st=await navigator.mediaDevices.getUserMedia({audio:id?{deviceId:{exact:id}}:true})}
       catch(e){if(id&&e.name==='OverconstrainedError'){S.settings.micId='';save();st=await navigator.mediaDevices.getUserMedia({audio:true})}else throw e}
-      voiceTrack=st.getAudioTracks()[0]||null;
-      if(!id)freeTrack();   // sem microfone escolhido: usa o padrão do sistema
-    }catch(e){openMicDiag(micErrText(e));return}
+    }catch(e){if(sid===voiceSid){voiceBusy=false;openMicDiag(micErrText(e))}return}
+    if(sid!==voiceSid){st.getTracks().forEach(t=>{try{t.stop()}catch(e){}});return}   // cancelado durante a espera
+    voiceTrack=st.getAudioTracks()[0]||null;
+    if(!id)freeTrack();   // sem microfone escolhido: usa o padrão do sistema
   }
-  startRec();
+  voiceBusy=false;
+  startRec(sid);
 }
-// Tempos do microfone: espera generosa para o usuário pensar/respirar no meio da frase
-const VOICE_WAIT_FIRST=10000, VOICE_SILENCE=6000, VOICE_MAX=90000;
-let voiceTimer=null,voiceWant=false,voiceAcc='',voiceStart=0,voiceSpoke=false;
-function voiceArm(){clearTimeout(voiceTimer);voiceTimer=setTimeout(()=>{voiceWant=false;try{rec.stop()}catch(e){}},voiceSpoke?VOICE_SILENCE:VOICE_WAIT_FIRST)}
-function startRec(){
+function startRec(sid){
   const q=$('#q'),base=q.value.trim();
   voiceWant=true;voiceAcc='';voiceStart=Date.now();voiceSpoke=false;
+  clearTimeout(voiceMaxT);voiceMaxT=setTimeout(voiceSoftStop,VOICE_MAX);
   const show=full=>{const v=voiceNorm(full);q.value=base&&v?base+' '+v:(base||v);renderPreview()};
+  let quick=0;   // reinícios seguidos que acabaram em menos de meio segundo
   const spawn=first=>{
-    rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
-    let sessTxt='';
-    rec.onstart=()=>{listening=true;$('#mic').classList.add('on');$('.qwrap').classList.add('listen');q.placeholder='Ouvindo… fale a tarefa (toque no microfone para parar)';if(first)play('on');voiceArm()};
-    rec.onspeechstart=()=>{voiceSpoke=true;clearTimeout(voiceTimer)};
-    rec.onresult=ev=>{
-      voiceSpoke=true;sessTxt='';for(const r of ev.results)sessTxt+=r[0].transcript+' ';
+    if(sid!==voiceSid)return;
+    voiceDetach(rec);
+    const r=new SR();rec=r;
+    r.lang='pt-BR';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+    let sessTxt='',t0=Date.now();
+    const live=()=>sid===voiceSid&&rec===r;
+    r.onstart=()=>{if(!live())return;listening=true;$('#mic').classList.add('on');$('.qwrap').classList.add('listen');q.placeholder='Ouvindo… fale a tarefa (toque no microfone para parar)';if(first)play('on');voiceArm()};
+    r.onspeechstart=()=>{if(!live())return;voiceSpoke=true;clearTimeout(voiceTimer)};
+    r.onresult=ev=>{
+      if(!live())return;
+      voiceSpoke=true;sessTxt='';for(const x of ev.results)sessTxt+=x[0].transcript+' ';
       show((voiceAcc+' '+sessTxt).trim());voiceArm();
     };
-    rec.onerror=ev=>{
+    r.onerror=ev=>{
+      if(!live())return;
       const e=ev.error;
       if(e==='no-speech'||e==='aborted')return;   // não é fatal: o tempo de espera decide
-      voiceWant=false;
+      voiceStopNow();
       if(e==='audio-capture')openMicDiag('O reconhecimento de voz não conseguiu capturar o áudio. Escolha o microfone certo abaixo e teste.');
       else if(e==='not-allowed'||e==='service-not-allowed')openMicDiag('O navegador não liberou o microfone para o reconhecimento de voz. Permita o acesso e tente de novo.');
       else if(e==='network')toast('A voz precisa de internet (o navegador envia o áudio para transcrição).');
       else toast('Não consegui ouvir ('+e+')');
     };
-    rec.onend=()=>{
+    r.onend=()=>{
+      if(!live())return;
       // o navegador encerra sozinho após pausas: se o usuário não parou, continua ouvindo
       if(voiceWant&&Date.now()-voiceStart<VOICE_MAX){
+        quick=Date.now()-t0<500?quick+1:0;
+        if(quick>=3){voiceStopNow();toast('Não consegui manter o microfone ligado. Tente de novo.');return}
         voiceAcc=(voiceAcc+' '+sessTxt).trim();
-        try{spawn(false);return}catch(e){}
+        spawn(false);return;
       }
-      clearTimeout(voiceTimer);voiceWant=false;
-      const was=listening;stopUI();freeTrack();if(was)play('off');q.focus();renderPreview();
+      voiceStopNow();
     };
-    try{rec.start(first&&voiceTrack?voiceTrack:undefined)}catch(e){try{rec.start()}catch(x){voiceWant=false;clearTimeout(voiceTimer);stopUI();freeTrack()}}
+    try{r.start(first&&voiceTrack?voiceTrack:undefined)}catch(e){try{r.start()}catch(x){voiceStopNow()}}
   };
   spawn(true);
 }
+// Esc sempre desliga o microfone
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(listening||voiceBusy||rec))voiceStopNow()});
 /* diagnóstico do microfone */
 let mStream=null,mAC=null,mRaf=0,mTimer=0;
 function micStop(){

@@ -171,6 +171,18 @@ summary{cursor:pointer;font-weight:600}
 .cat-row .bar{margin:0}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:0;width:min(640px,94vw)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
+/* ---------- Captura rápida ---------- */
+#dCap{width:min(680px,94vw);margin:7vh auto auto}
+#dCap::backdrop{background:rgba(0,0,0,.28)}
+#dCap .dlg.cap{padding:14px}
+.cap-row{display:flex;gap:8px;align-items:center}
+.cap-ico{font-size:22px;color:var(--accent);font-weight:700;width:22px;text-align:center}
+#capq{flex:1;min-width:0;font:18px/24px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+#dCap .parsed{min-height:26px;margin-top:8px}
+.cap-hint{font-size:12px;color:var(--muted);margin-top:6px}
+body[data-theme="dark"] #capq{background:#f3f6fc;color:#141a26;border-color:#c4cfe4}
+body[data-theme="dark"] #capq::placeholder{color:#667086;opacity:1}
+@media(max-width:560px){#dCap{margin-top:3vh}.cap-row .btn{padding:10px}}
 /* ---------- v1.9: campos principais claros no tema escuro ---------- */
 body[data-theme="dark"] .qwrap,
 body[data-theme="dark"] #newDetail,

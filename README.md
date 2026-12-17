@@ -4,7 +4,7 @@ Organizador de tarefas do dia para quem lida com **rotinas fixas e imprevistos**
 lembretes, alertas de atraso, rotinas com repetição, calendário, entrada por voz e um mascote que reage ao seu dia.
 Funciona 100% no aparelho do usuário (os dados ficam no navegador/app, sem servidor).
 
-Versão atual: **2.0.0** — veja o [CHANGELOG](CHANGELOG.md).
+Versão atual: **2.1.0** — veja o [CHANGELOG](CHANGELOG.md).
 
 ## Estrutura
 
@@ -12,7 +12,7 @@ Versão atual: **2.0.0** — veja o [CHANGELOG](CHANGELOG.md).
 app/                  tudo o que é distribuído (web, Windows, Android...)
   index.html          página principal
   css/styles.css      estilos (temas escuro/claro por variáveis CSS)
-  js/00-…17-*.js      código em ordem de carga (scripts clássicos, não módulos)
+  js/00-…18-*.js      código em ordem de carga (scripts clássicos, não módulos)
   sw.js               service worker (cliques nas notificações)
   manifest.webmanifest, icons/   instalação como aplicativo (PWA)
 launchers/            iniciadores do pacote "Meu Dia Local" (servidor local em http://localhost:8123)
@@ -43,7 +43,8 @@ Os arquivos de `app/js` são carregados na ordem do número e compartilham as me
 | `14-routines-ui` | tela de rotinas |
 | `15-settings` | configurações, categorias, backup |
 | `16-calendar` | calendário de tarefas agendadas |
-| `17-main` | aviso rápido (toast) e inicialização |
+| `17-capture` | captura rápida (Ctrl+Espaço) |
+| `18-main` | aviso rápido (toast) e inicialização |
 
 ## Rodar e testar
 

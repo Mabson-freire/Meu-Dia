@@ -36,15 +36,18 @@ async function registerNotifWorker(){
   try{
     notifRegistration=await navigator.serviceWorker.register('./sw.js');
     await navigator.serviceWorker.ready;
+    sweepNotifs();
     return notifRegistration;
   }catch(e){return null}
 }
-function sysNote(title,body,tag,urgent,day){
+const liveNotes=new Map();   // notificações abertas diretamente pela página (sem service worker)
+function sysNote(title,body,tag,urgent,day,meta){
   if(!S.settings.sys||notifState()!=='granted')return;
-  const opts={body,tag:tag||undefined,icon:'icons/icon-192.png',requireInteraction:!!urgent,silent:true,data:{day:day||null}};
+  const opts={body,tag:tag||undefined,icon:'icons/icon-192.png',requireInteraction:!!urgent,silent:true,data:Object.assign({day:day||null},meta||{})};
   const fallback=()=>{
     try{
       const n=new Notification(title,opts);
+      if(tag){liveNotes.set(tag,n);n.onclose=()=>{if(liveNotes.get(tag)===n)liveNotes.delete(tag)}}
       n.onclick=()=>{try{window.focus()}catch(e){}if(day)go(day);n.close()};
     }catch(e){}
   };
@@ -112,9 +115,10 @@ function pushCard(kind,L){
   const old=box.querySelector(`[data-key="${key}"]`);if(old)old.remove();
   const el=document.createElement('div');el.className='nc k-'+kind;el.dataset.key=key;
   el.innerHTML=`<button class="x" data-na="close" aria-label="Fechar">✕</button><div class="nt">${esc(title)}</div><div class="ns">${esc(sub)}</div><div class="na">${acts.map(a=>`<button class="btn sm" data-na="${a[1]}" data-id="${t.id}" data-day="${e.k}">${a[0]}</button>`).join('')}<button class="btn sm" data-na="close">Fechar</button></div>`;
+  const ids=L.map(x=>x.t.id);el.dataset.kind=kind;el.dataset.ids=ids.join(',');el.dataset.day=one?e.k:'';
   box.appendChild(el);
   while(box.children.length>5)box.firstChild.remove();
-  sysNote(title,sub,key,kind!=='remind',e.k);
+  sysNote(title,sub,key,kind!=='remind',e.k,{kind,ids,day:one?e.k:''});
 }
 $('#nt').addEventListener('click',e=>{
   const b=e.target.closest('[data-na]');if(!b)return;
@@ -128,3 +132,26 @@ $('#nt').addEventListener('click',e=>{
   else if(act==='more'){t.est=(t.est||0)+10;t.n=t.n||{};t.n.o=0;save();render()}
   else if(act==='done'){stopT(t);t.done=true;t.doneAt=Date.now();save();const before=partyUntil;render();if(partyUntil===before)play('done')}
 });
+
+/* Avisos só existem enquanto fazem sentido: tarefa concluída, excluída, adiada para outro dia
+   (ou já iniciada, no caso de "vai começar"/"atrasada") some da tela e das notificações do sistema. */
+function noteGone(kind,ids,day){
+  return ids.every(id=>{
+    const f=findTask(id);
+    if(!f||f.t.done)return true;
+    if(day&&f.k!==day)return true;
+    if(kind!=='over'&&(f.t.spent>0||f.t.runningSince))return true;
+    return false;
+  });
+}
+function sweepNotifs(){
+  document.querySelectorAll('#nt .nc').forEach(c=>{
+    const ids=(c.dataset.ids||'').split(',').filter(Boolean);
+    if(ids.length&&noteGone(c.dataset.kind,ids,c.dataset.day))c.remove();
+  });
+  const stale=n=>{const d=n.data||{};return Array.isArray(d.ids)&&d.ids.length&&noteGone(d.kind,d.ids,d.day)};
+  liveNotes.forEach((n,tag)=>{if(stale(n)){try{n.close()}catch(e){}liveNotes.delete(tag)}});
+  if(notifRegistration&&notifRegistration.getNotifications){
+    notifRegistration.getNotifications().then(l=>l.forEach(n=>{if(stale(n))n.close()})).catch(()=>{});
+  }
+}

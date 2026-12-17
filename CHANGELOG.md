@@ -5,6 +5,21 @@ Escreva cada mudança na seção **[Não lançado]** conforme for fazendo; no re
 
 ## [Não lançado]
 
+## [2.1.0] — 2026-12-17
+
+### Adicionado
+- **Captura rápida:** `Ctrl+Espaço` abre uma caixinha no alto da tela para anotar uma tarefa (mesmos atalhos da
+  entrada principal; entra para hoje, ou para a data informada). Funciona de qualquer ponto do app, até digitando
+  em outro campo ou com uma janela de configurações aberta. O atalho *global* (com o app em segundo plano)
+  virá com o aplicativo de Windows.
+
+### Corrigido
+- Avisos (na tela e notificações do sistema) **somem quando a tarefa é concluída**, excluída ou adiada
+  (e os de "vai começar"/"atrasada" também quando a tarefa é iniciada). Antes ficavam até serem fechados à mão.
+- **Microfone preso ligado:** o desligar agora funciona na hora, mesmo que o navegador não avise o fim; um clique
+  durante a abertura cancela; eventos atrasados de uma sessão antiga não religam mais; `Esc` desliga; adicionar a
+  tarefa desliga; e o microfone do navegador é sempre liberado.
+
 ## [2.0.0] — 2026-12-15
 
 Primeira versão do projeto organizado (código separado em arquivos, testes e versionamento).

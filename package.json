@@ -1,6 +1,6 @@
 {
   "name": "meu-dia",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Meu Dia — organizador de tarefas, rotinas e imprevistos do dia (app web local/PWA).",
   "license": "UNLICENSED",
