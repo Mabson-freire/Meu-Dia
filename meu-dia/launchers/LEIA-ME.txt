@@ -1,0 +1,45 @@
+MEU DIA - versao local (abra o index.html pelo atalho)
+======================
+
+Por que usar o atalho?
+  Chrome, Edge e Brave nao permitem notificacoes do sistema (as que aparecem no canto da tela,
+  mesmo com o navegador minimizado) em paginas abertas direto do disco. O atalho abre o app em
+  http://localhost:8123, e ai tudo funciona: notificacoes, microfone e permissoes que ficam salvas.
+
+Como usar
+  1. Extraia esta pasta e mantenha os arquivos juntos.
+  2. Windows ...... dois cliques em  Iniciar-Meu-Dia.bat
+     Mac .......... dois cliques em  Iniciar-Meu-Dia.command
+                    (na primeira vez: botao direito > Abrir, e confirme)
+     Linux ........ no terminal:  sh iniciar-meu-dia.sh
+  3. O navegador abre o app. Deixe a janela preta (terminal) aberta enquanto usa.
+  4. Clique em "Ativar agora" na faixa amarela e escolha "Permitir".
+
+Suas tarefas antigas
+  Os dados ficam separados por endereco. No arquivo antigo (Meu-Dia.html): engrenagem > Exportar dados.
+  No app aberto pelo atalho: engrenagem > Importar dados.
+
+Dica: crie um atalho do arquivo Iniciar-Meu-Dia na area de trabalho.
+
+
+NOTIFICACOES DO WINDOWS
+- Abra o Meu Dia pelo Iniciar-Meu-Dia.bat (http://localhost:8123), nao diretamente pelo arquivo HTML.
+- Em Configuracoes, habilite "Notificacoes do sistema" e permita as notificacoes quando o navegador perguntar.
+- Use "Testar notificacao" para confirmar a exibicao no Windows.
+- O navegador precisa continuar aberto (pode ficar minimizado). Fechar completamente o navegador encerra o agendamento local; para avisos com o navegador fechado seria necessario um aplicativo/servico residente no Windows.
+- Confira tambem Configuracoes do Windows > Sistema > Notificacoes e permita notificacoes para o Chrome/Edge. Desative Nao perturbe durante o teste.
+
+
+ICONE E INSTALACAO COMO APLICATIVO
+- O Meu Dia agora tem icone proprio: aparece na aba do navegador (versao simplificada, nitida em 16 px),
+  no cabecalho do app, nas notificacoes e como aplicativo instalado.
+- Para instalar (Chrome/Edge): abra o app pelo atalho (http://localhost:8123) e clique no icone de
+  "Instalar" na barra de enderecos (ou menu > "Instalar Meu Dia"). Ele ganha janela propria e icone
+  no menu Iniciar / area de trabalho / barra de tarefas.
+  Importante: o app instalado tambem usa o endereco local, entao a janela do atalho
+  (Iniciar-Meu-Dia) precisa estar aberta.
+- Atalho com icone (Windows): crie um atalho do Iniciar-Meu-Dia.bat na area de trabalho, clique com o
+  botao direito > Propriedades > Alterar icone > Procurar, e escolha  icons\Meu-Dia.ico.
+- Pasta icons/: icon.svg (original), icon-512/192.png, icon-maskable-*.png (Android),
+  apple-touch-icon.png (iPhone/iPad), favicon.ico e favicon-16/32/48.png (navegador), Meu-Dia.ico (atalhos).
+  Mantenha a pasta icons e o manifest.webmanifest ao lado do index.html.

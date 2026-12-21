@@ -1,0 +1,24 @@
+appId: br.meudia.app
+productName: Meu Dia
+copyright: Uso pessoal
+directories:
+  output: dist
+files:
+  - desktop/**
+  - package.json
+extraResources:
+  - from: app
+    to: app-web
+win:
+  icon: app/icons/Meu-Dia.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  artifactName: Meu-Dia-${version}-${target}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Meu Dia

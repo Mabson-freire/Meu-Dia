@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu Dia</title>
+<meta name="theme-color" content="#3B63DE">
+<meta name="description" content="Meu Dia: organize as tarefas, rotinas e imprevistos do seu dia.">
+<meta name="application-name" content="Meu Dia">
+<meta name="apple-mobile-web-app-title" content="Meu Dia">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABmJLR0QA/wD/AP+gvaeTAAACeklEQVQ4jXWTS0iUURiGn/PPr//Mb0qjTmXRxaIcI0JLWwRGWdCyVXTZtXBVENViFk1k6KqFFAkSUURtu0ItQqUbUVFmZRe1IkgImjInnYtzOd9pMXkZtQMvfGfxPrzn+86nAMJXTKNo3SJCrYjxiRgmZabVOSXFmF4RHb4U8t9X4SumUWvpjAy9t4ZeXUWZNEWBWpbU7AZjzTRPh4rWZruts7o1+uu7NfLmLNdOpCl2FWduvOD2Ywf/8s1YlkVZ+XyMYSbIMmJaba2piXy6T2jfOMWuB4DeHw1EEouIfPwKwJpgJaXl/rmSbLBExKc8XkbjQEUTBC8TXLcRpQDA9XpoafLTfngea5dZiJYpZcWnjnSkzHh8jMHu43Td7WDSOcfp7klx8U48L4UtYrCdIlZsaQalGPiW5fsvnWcsdi3qggUoQHT+ZGytc0WBUwLAUETz9nMmD7CwNAcQY9Az+mCLyOQFYEedw446Z1b8WCJLw/pCVi0u4e7TJJ3Pk/kJJgBP+sYZ+DaVYNNah+ULLEJt/SwOOHz4EuPkwSq8tuLGg1iuB9MB9dUOtaunEmitCbX18/DFMHc66tlz9BUHW95y61w9Nx+MYWnJvUv/AxTaCtc7Ja/j4eW76D+YoT28jsolLiOjWQJ+D7ZoSU78f2NmTzGV1qxc6tI3OMaB429wfR4SSU3Z/AJ+DmeSlhbTO5Hg0esUxuQDXJ+H08eqqQg4/P6TITqaoflQFfeexYinpEftPzWyzYh0iRhrjs1DxLCrwWXfznn8jmYo9xdy72mM89ejkkhLowLYG/65VUOr1mbD/9ZZYVhY6iEynE3GU9KDMeHHFyof/gWNy86Jn0DeMwAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
+<link rel="shortcut icon" href="icons/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<body>
+<div class="wrap">
+  <header>
+    <h1><img class="logo" alt="" width="38" height="38" src="icons/icon.svg">Meu Dia</h1>
+    <div class="nav">
+      <button class="btn" id="prev" title="Dia anterior">◀</button>
+      <div class="date" id="dlabel"></div>
+      <button class="btn" id="next" title="Próximo dia">▶</button>
+      <button class="btn" id="today">Hoje</button>
+      <button class="btn" id="bRot">🔁 Rotinas</button>
+      <button class="btn" id="bSnd" title="Ligar/desligar sons">🔊</button>
+      <button class="btn" id="bSet">⚙️</button>
+    </div>
+    <div class="pet lv0" id="mood" title="Seu mascote: perde vida a cada demanda atrasada"><div id="petArt"></div><div class="pinfo"><div id="moodT">Tudo em dia</div><div id="moodS"></div><div class="hp" id="hp"></div></div></div>
+  </header>
+  <div class="nbar" id="nbar" hidden></div>
+
+  <div class="add">
+    <div class="row">
+      <div class="fld"><label for="fType">Tipo de demanda</label><select id="fType" title="Tipo de demanda"><option value="demanda">⚡ Imprevisto</option><option value="planejada">📅 Planejada</option></select></div>
+      <div class="fld grow"><label for="q">Tarefa</label>
+        <div class="qwrap"><div id="qhl" aria-hidden="true"></div><input id="q" type="text" placeholder="Ex.: Separar material de instalação amanhã às 10:00" autocomplete="off"><button type="button" class="mic" id="mic" title="Falar a tarefa (tecla V)" aria-label="Falar a tarefa">🎤</button></div></div>
+      <div class="fld"><label for="fPrio">Nível de urgência</label><select id="fPrio" title="Nível de urgência"><option value="normal">🟢 Normal</option><option value="urgent">🔴 Urgente</option><option value="low">🔵 Baixa</option></select></div>
+      <div class="fld"><label for="fCat">Categoria</label><select id="fCat" title="Categoria"></select></div>
+      <div class="fld"><label for="fRem">Avisar antes</label><select id="fRem" title="Notificar antes do horário da tarefa"><option value="0">🔕 Sem aviso</option><option value="5">🔔 5 min</option><option value="10">🔔 10 min</option><option value="15">🔔 15 min</option><option value="30">🔔 30 min</option><option value="60">🔔 1 hora</option></select></div>
+      <div class="fld"><label>&nbsp;</label><button class="btn primary" id="bAdd">Adicionar</button></div>
+    </div>
+    <div class="task-detail-entry"><button type="button" class="detail-toggle" id="newDetailToggle" aria-expanded="false">Adicionar detalhamento (opcional)</button><textarea id="newDetail" class="task-detail" rows="6" placeholder="Inclua orientações, referências ou informações importantes sobre esta tarefa..." hidden></textarea></div>
+    <div id="parsed" class="parsed" aria-live="polite"></div>
+    <div class="hint">Atalhos reconhecidos ficam em <span class="sc">azul claro</span> ao digitar: <code>amanhã</code>, <code>sexta</code>, <code>dia 20</code>, <code>15/12</code>, <code>!</code> urgente · <code>#estoque</code> categoria<br>
+      Clique no ✕ do rótulo para ignorar um reconhecimento. Tecle <code>N</code> para ir ao campo ou <code>V</code> para falar.</div>
+  </div>
+
+  <div id="view"></div>
+  <footer>Dados salvos neste navegador. Faça backup de vez em quando em ⚙️ → Exportar.<br>Meu Dia <span id="appVer"></span></footer>
+</div>
+
+<dialog id="dCal"><div class="dlg">
+  <div class="cal-head">
+    <button class="btn" id="calPrev" title="Mês anterior">◀</button>
+    <h2 id="calTitle"></h2>
+    <button class="btn" id="calNext" title="Próximo mês">▶</button>
+    <button class="btn" id="calToday">Hoje</button>
+    <button class="btn" data-close>✕</button>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div class="cal-legend"><span><i class="u"></i>Urgente</span><span><i></i>Normal</span><span><i class="l"></i>Baixa</span><span><i class="done"></i>Concluída</span></div>
+  <div class="cal-tools">
+    <div class="seg" id="calView"><button data-v="mes">Mês</button><button data-v="dia">Dia</button><button data-v="prox">Próximas</button></div>
+    <label><input type="checkbox" id="calHideDone"> Ocultar concluídas</label>
+    <label><input type="checkbox" id="calRot"> Mostrar rotinas</label>
+  </div>
+  <div id="calList"></div>
+</div></dialog>
+
+<dialog id="dCarry"><div class="dlg">
+  <h2>➡ Adiar tarefas pendentes</h2>
+  <p class="muted">Marque as tarefas que você quer adiar. As desmarcadas ficam neste dia.</p>
+  <div class="carry-bar">
+    <button type="button" class="btn sm" id="cAll">Marcar todas</button>
+    <button type="button" class="btn sm" id="cNone">Limpar</button>
+    <span style="flex:1"></span>
+    <label for="cDate" class="muted" style="font-size:13px">Adiar para</label><input type="date" id="cDate">
+  </div>
+  <div id="cList"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+    <button type="button" class="btn" data-close>Cancelar</button>
+    <button type="button" class="btn primary" id="cGo">Adiar</button>
+  </div>
+</div></dialog>
+
+<dialog id="dCap" aria-label="Captura rápida"><div class="dlg cap">
+  <div class="cap-row"><span class="cap-ico" aria-hidden="true">＋</span><input id="capq" type="text" placeholder="Nova tarefa… ex.: ! Ligar para o fornecedor amanhã 10:00" autocomplete="off"><button type="button" class="btn primary" id="capGo">Adicionar</button></div>
+  <div id="capParsed" class="parsed"></div>
+  <div class="cap-hint">Enter adiciona · Esc fecha · atalhos: <code>!</code> urgente · <code>#categoria</code> · <code>30m</code> · <code>@14:30</code> · <code>amanhã</code></div>
+</div></dialog>
+
+<dialog id="dRot"><div class="dlg">
+  <h2>🔁 Rotinas diárias</h2>
+  <p class="muted">Tarefas fixas que aparecem sozinhas nos dias marcados. Você só marca como feita.</p>
+  <div id="rotList"></div>
+  <h3 id="rotFormTitle">Nova rotina</h3>
+  <form id="rotForm" class="form">
+    <div class="full"><label>Título</label><input id="rTitle" required></div>
+    <div class="full"><label>Detalhamento / informações adicionais</label><textarea id="rDetail" rows="2" placeholder="Orientações, checklist, observações..."></textarea></div>
+    <div><label>Categoria</label><select id="rCat"></select></div>
+    <div><label>Prioridade</label><select id="rPrio"><option value="normal">🟢 Normal</option><option value="urgent">🔴 Urgente</option><option value="low">🔵 Baixa</option></select></div>
+    <div><label>Duração estimada (ex.: 30, 1h30)</label><input id="rEst" placeholder="30"></div>
+    <div><label>Horário (opcional)</label><input id="rTime" type="time"></div>
+    <div><label>Avisar antes do horário</label><select id="rRemind"><option value="0">Sem aviso</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></div>
+    <div class="full"><label>Repetição</label><div class="repeat-row">
+      <select id="rFreq"><option value="weekly">Toda semana, nos dias marcados</option><option value="days">A cada X dias (ex.: de 15 em 15)</option><option value="weeks">A cada X semanas</option><option value="months">A cada X meses</option></select>
+      <span id="rEveryWrap" hidden>a cada <input id="rEvery" type="number" min="1" max="60" value="1"> <span id="rEveryUnit">dias</span></span></div></div>
+    <div class="full" id="rDaysWrap"><label>Dias da semana</label><div class="days" id="rDays"></div></div>
+    <div id="rStartWrap" hidden><label id="rStartLbl" for="rStart">Primeira vez em</label><input id="rStart" type="date"></div>
+    <div class="full" style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn" id="rCancel" hidden>Cancelar edição</button>
+      <button class="btn primary">Salvar rotina</button>
+    </div>
+  </form>
+  <div style="text-align:right;margin-top:14px"><button class="btn" data-close>Fechar</button></div>
+</div></dialog>
+
+<dialog id="dSet"><div class="dlg">
+  <h2>⚙️ Configurações e backup</h2>
+  <div class="form" style="margin-top:10px">
+    <div><label>Jornada de trabalho (horas/dia)</label><input id="sWork" type="number" min="1" max="16" step="0.5"></div>
+  </div>
+  <h3>Aparência</h3>
+  <div class="setrow"><label for="sTheme">Tema</label><select id="sTheme"><option value="dark">🌙 Escuro</option><option value="light">☀️ Claro</option></select></div>
+  <h3>Categorias</h3><div id="catManage"></div>
+  <div class="setrow"><input id="newCatName" placeholder="Nova categoria" style="flex:1;min-width:150px"><input id="newCatColor" type="color" value="#8a93a6" title="Cor" style="width:48px;padding:3px"><button type="button" class="btn sm" id="bCatAdd">Adicionar categoria</button></div>
+  <h3>Notificações e sons</h3>
+  <div class="setrow"><label><input type="checkbox" id="sSound"> Tocar sons</label>
+    <label>Volume <input type="range" id="sVol" min="0" max="1" step="0.1" style="width:130px;padding:0"></label></div>
+  <div class="setrow"><label>Aviso padrão antes da tarefa
+    <select id="sRemind"><option value="0">Sem aviso</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></label></div>
+  <div class="setrow"><label><input type="checkbox" id="sSys"> Notificações do sistema (aparecem mesmo com o navegador minimizado)</label>
+    <button type="button" class="btn sm" id="bTestSys">🔔 Testar notificação</button></div>
+  <div class="setrow"><button type="button" class="btn sm" id="bMicDiag">🎤 Testar / escolher microfone</button></div>
+  <div class="setrow muted" style="font-size:12.5px">Testar sons:
+    <button type="button" class="btn sm" data-snd="remind">🔔 Aviso</button><button type="button" class="btn sm" data-snd="late">⏰ Atraso</button><button type="button" class="btn sm" data-snd="over">⚠ Estourou</button><button type="button" class="btn sm" data-snd="done">✓ Concluída</button><button type="button" class="btn sm" data-snd="win">🏆 Vitória</button></div>
+  <h3>Backup</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="bExp">⬇ Exportar dados</button>
+    <button class="btn" id="bImp">⬆ Importar dados</button>
+    <button class="btn" id="bClr" style="color:var(--urgent)">Apagar tudo</button>
+    <input type="file" id="fImp" accept=".json,application/json" hidden>
+  </div>
+  <p class="muted" style="font-size:12px;margin:16px 0 0">Atalhos: <b>Ctrl+Espaço</b> captura rápida · <b>N</b> campo da tarefa · <b>V</b> voz · <b>C</b> calendário</p>
+  <p class="muted" style="font-size:12px;margin:6px 0 0">Meu Dia <span id="setVer"></span> · formato dos dados <span id="setSchema"></span></p>
+  <div style="text-align:right;margin-top:8px"><button class="btn primary" id="sSave">Salvar</button> <button class="btn" data-close>Fechar</button></div>
+</div></dialog>
+
+<dialog id="dMic"><div class="dlg">
+  <h2>🎤 Microfone</h2>
+  <div id="micMsg" style="margin:6px 0 10px"></div>
+  <div class="setrow"><label>Microfone <select id="micSel" style="min-width:230px;max-width:100%"></select></label><button type="button" class="btn" id="micTest">▶ Testar</button></div>
+  <div class="bar" style="height:12px"><i id="micLvl" style="width:0;background:var(--accent)"></i></div>
+  <div id="micInfo" class="muted" style="font-size:12.5px;margin-top:6px"></div>
+  <h3>Se não funcionar</h3>
+  <ul class="tips">
+    <li><b>Windows:</b> Configurações → Privacidade e segurança → Microfone → ative "Permitir que aplicativos de desktop acessem o microfone" e confira o dispositivo de entrada em Sistema → Som.</li>
+    <li><b>macOS:</b> Ajustes do Sistema → Privacidade e Segurança → Microfone → marque o seu navegador.</li>
+    <li><b>Linux:</b> confira a entrada de áudio padrão (pavucontrol ou Configurações → Som).</li>
+    <li><b>Navegador:</b> clique no cadeado ao lado do endereço → Microfone → Permitir. Feche outros programas que usem o microfone (Zoom, Teams, Meet).</li>
+    <li><b>Ditado do sistema (funciona em qualquer navegador):</b> clique no campo da tarefa e use <b>⊞ + H</b> (Windows), <b>Fn duas vezes</b> (macOS) ou o 🎤 do teclado do celular.</li>
+  </ul>
+  <div style="text-align:right;margin-top:14px"><button class="btn" data-close>Fechar</button></div>
+</div></dialog>
+<dialog id="dHelp"><div class="dlg">
+  <h2>🔔 Notificações do sistema</h2>
+  <div id="helpBody"></div>
+  <div style="text-align:right;margin-top:14px"><button class="btn" data-close>Fechar</button></div>
+</div></dialog>
+<div class="toast" id="toast"></div>
+<div id="nt" aria-live="assertive"></div>
+
+<script src="js/00-version.js"></script>
+<script src="js/01-core.js"></script>
+<script src="js/02-state.js"></script>
+<script src="js/03-routines-engine.js"></script>
+<script src="js/04-tasks.js"></script>
+<script src="js/05-quick-entry.js"></script>
+<script src="js/06-alerts.js"></script>
+<script src="js/07-sounds.js"></script>
+<script src="js/08-notifications.js"></script>
+<script src="js/09-voice.js"></script>
+<script src="js/10-mascot.js"></script>
+<script src="js/11-render.js"></script>
+<script src="js/12-actions.js"></script>
+<script src="js/13-navigation.js"></script>
+<script src="js/14-routines-ui.js"></script>
+<script src="js/15-settings.js"></script>
+<script src="js/16-calendar.js"></script>
+<script src="js/17-capture.js"></script>
+<script src="js/18-main.js"></script>
+</body>
+</html>
